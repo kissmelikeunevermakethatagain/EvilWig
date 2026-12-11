@@ -14,10 +14,12 @@ const works = [
 const grid = document.querySelector("#works-grid");
 const lightbox = document.querySelector("#lightbox");
 let activeWork = 0;
+let workOpener = null;
+let touchStartX = 0;
 
 function renderWorks() {
   grid.innerHTML = works.map((work, index) => `
-    <button class="work-item" type="button" data-index="${index}" aria-label="Открыть: ${work.title}">
+    <button class="work-item" type="button" data-index="${index}" data-number="${String(index + 1).padStart(2, "0")}" aria-label="Открыть: ${work.title}">
       <img src="${work.image}" alt="${work.title}" loading="lazy">
       <span>${work.title}</span>
     </button>`).join("");
@@ -28,6 +30,11 @@ function showWork(index) {
   lightbox.querySelector("img").src = work.image;
   lightbox.querySelector("img").alt = work.title;
   lightbox.querySelector("figcaption").textContent = work.title;
+  lightbox.querySelector(".lightbox-counter").textContent = `${String(activeWork + 1).padStart(2, "0")} / ${String(works.length).padStart(2, "0")}`;
+  [activeWork - 1, activeWork + 1].forEach(nextIndex => {
+    const preload = new Image();
+    preload.src = works[(nextIndex + works.length) % works.length].image;
+  });
   lightbox.classList.add("open");
   lightbox.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
@@ -37,21 +44,38 @@ function closeLightbox() {
   lightbox.classList.remove("open");
   lightbox.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
+  workOpener?.focus();
+  workOpener = null;
 }
 renderWorks();
 grid.addEventListener("click", event => {
   const button = event.target.closest(".work-item");
-  if (button) showWork(Number(button.dataset.index));
+  if (button) { workOpener = button; showWork(Number(button.dataset.index)); }
 });
+grid.addEventListener("load", event => {
+  if (event.target.matches("img")) event.target.classList.add("is-loaded");
+}, true);
 lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
 lightbox.querySelector(".lightbox-prev").addEventListener("click", () => showWork(activeWork - 1));
 lightbox.querySelector(".lightbox-next").addEventListener("click", () => showWork(activeWork + 1));
 lightbox.addEventListener("click", event => { if (event.target === lightbox) closeLightbox(); });
+lightbox.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+lightbox.addEventListener("touchend", event => {
+  const distance = event.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(distance) < 48) return;
+  showWork(activeWork + (distance < 0 ? 1 : -1));
+}, { passive: true });
 document.addEventListener("keydown", event => {
   if (!lightbox.classList.contains("open")) return;
   if (event.key === "Escape") closeLightbox();
   if (event.key === "ArrowLeft") showWork(activeWork - 1);
   if (event.key === "ArrowRight") showWork(activeWork + 1);
+  if (event.key === "Tab") {
+    const controls = [...lightbox.querySelectorAll("button")];
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
 });
 
 const menuToggle = document.querySelector(".menu-toggle");
