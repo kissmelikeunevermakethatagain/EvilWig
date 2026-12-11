@@ -102,3 +102,53 @@
 @media(max-width:900px){.hero-art{min-height:480px}.art-frame{height:440px;width:min(390px,85%)}.orbit{width:470px;height:470px}.orbit-two{width:510px;height:510px}.art-stamp{right:2%;bottom:7%}}
 @media(max-width:680px){.hero-art{min-height:355px}.art-frame{height:340px;width:min(310px,82%);border-width:7px}.orbit{width:360px;height:360px}.orbit-two{width:392px;height:392px}.art-stamp{width:68px;height:68px;right:3%;bottom:5%;font-size:7px}.art-stamp i{font-size:17px}.jp-mark{right:4%;top:2%;font-size:17px}.hero h1{font-size:clamp(45px,13vw,58px)}.hero .eyebrow{font-size:8px;letter-spacing:1px}.hero-actions{gap:14px;flex-wrap:wrap}.button{min-height:48px;padding:0 19px}.works-grid{gap:10px}.work-item:nth-child(3n+2){transform:none}}
 @media(prefers-reduced-motion:reduce){.hero:after,.art-frame,.orbit-one,.orbit-two,.reveal,.button-primary:after{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
+
+/* Ещё 15 улучшений: тонкие детали и состояния интерфейса. */
+/* 1. Ненавязчивый индикатор прокрутки помогает ориентироваться на длинной странице. */
+.scroll-progress{position:fixed;z-index:100;inset:0 0 auto;height:2px;pointer-events:none;background:transparent}
+.scroll-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#861332,#b59553);transform:scaleX(0);transform-origin:left;will-change:transform}
+/* 2. Едва заметная бумажная фактура связывает иллюстрацию и фон сайта. */
+body{background-image:radial-gradient(rgba(112,82,64,.035) .55px,transparent .7px);background-size:7px 7px}
+/* 3. Шапка стала легче и отделяется от контента мягкой линией. */
+.site-header{background:rgba(255,253,250,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:rgba(181,149,83,.22)}
+/* 4. Текущий раздел отмечается тонким золотым штрихом. */
+.main-nav a[aria-current="location"]{color:#861332}
+.main-nav a[aria-current="location"]:after{left:0;right:0}
+/* 5. Бургер превращается в крестик и сообщает своё состояние. */
+.menu-toggle span{transition:transform .22s,top .22s,opacity .18s}
+.menu-toggle[aria-expanded="true"] span:first-child{top:9px;transform:rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span:last-child{top:9px;transform:rotate(-45deg)}
+/* 6. За портретом появляется мягкое световое пятно. */
+.hero-art:before{content:"";position:absolute;z-index:-2;width:74%;aspect-ratio:1;left:13%;top:8%;border-radius:50%;background:radial-gradient(circle,rgba(181,149,83,.17),rgba(134,19,50,.035) 52%,transparent 72%);filter:blur(9px);pointer-events:none}
+/* 7. Внутренняя рамка выделяет иллюстрацию, не забирая внимание у лица. */
+.art-frame{outline:1px solid rgba(255,253,249,.75);outline-offset:4px}
+.art-frame img{object-fit:cover;object-position:center}
+/* 8. Заголовки секций получают небольшую авторскую метку. */
+.section-heading h2,.master-copy h2,.faq-heading h2{position:relative;width:fit-content;max-width:100%}
+.section-heading.centered h2{margin-left:auto;margin-right:auto}
+.section-heading h2:after,.master-copy h2:after,.faq-heading h2:after{content:"";display:block;width:38px;height:2px;margin-top:12px;background:linear-gradient(90deg,#861332,#b59553);border-radius:2px}
+/* 9. Иконки преимуществ выглядят как единая аккуратная коллекция. */
+.advantage-card .icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(181,149,83,.28);border-radius:50%;font-size:20px}
+/* 10. Галерея мягко проявляет снимки при наведении и фокусе с клавиатуры. */
+.work-item img{transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}
+.work-item:hover img,.work-item:focus-visible img{transform:scale(1.045);filter:saturate(1.08)}
+.work-item:focus-visible{outline:3px solid #b59553;outline-offset:4px}
+/* 11. Карточка услуги по запросу выделена тёплым фоном и ясной ценой. */
+.service-card.featured{box-shadow:0 18px 45px rgba(112,79,49,.1);transform:translateY(-5px)}
+.service-meta strong{color:#861332;font-variant-numeric:tabular-nums}
+/* 12. Линия связывает четыре шага в единый маршрут заказа. */
+.steps-grid{position:relative}
+.steps-grid:before{content:"";position:absolute;top:34px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#d4bd91 12%,#d4bd91 88%,transparent)}
+.step{z-index:1;background:transparent}
+/* 13. Отзывы получают лёгкое типографское оформление без выдуманных оценок. */
+.review-card{background:linear-gradient(145deg,#fffefa,#f9f5ef)}
+.review-card .quote-mark{font-family:var(--serif);text-shadow:0 5px 14px rgba(134,19,50,.12)}
+/* 14. Раскрытый ответ отделён тонкой подложкой и читается легче. */
+.accordion details[open]{padding-inline:13px;background:rgba(255,253,250,.65);border-radius:8px}
+.accordion details p{line-height:1.8;animation:answerIn .25s ease both}
+@keyframes answerIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+/* 15. Сообщение после заявки выглядит как заметная, но спокойная подсказка. */
+.form-status:not(:empty){padding:11px 13px;border:1px solid rgba(134,19,50,.14);border-radius:8px;background:#f8f1ef;line-height:1.65}
+.form-status a{color:#861332;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.steps-grid:before{display:none}.service-card.featured{transform:none}.section-heading h2:after,.master-copy h2:after,.faq-heading h2:after{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){.accordion details p{animation:none}.scroll-progress span{will-change:auto}}
