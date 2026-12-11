@@ -206,3 +206,49 @@ h1,h2,h3{ text-wrap:balance }
   .footer-links{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.back-to-top,.mobile-contact-cta,.site-header{transition:none!important}}
+
+/* Ещё 20 деталей визуальной полировки и галереи. */
+/* 1. Первый экран раскрывается мягко и без резкого перемещения. */
+.hero-copy{animation:heroCopyIn .75s cubic-bezier(.2,.7,.2,1) both}
+@keyframes heroCopyIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* 2. Подзаголовок появляется следом за основным сообщением. */
+.hero-lead{animation:heroCopyIn .75s .12s both}
+/* 3. Действия в hero получают лёгкую последовательность появления. */
+.hero-actions{animation:heroCopyIn .75s .2s both}.hero-note{animation:heroCopyIn .75s .28s both}
+/* 4. По рамке иллюстрации проходит редкий мягкий блик. */
+.art-frame:before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.24) 48%,transparent 61%);transform:translateX(-120%);animation:frameSheen 13s ease-in-out infinite}
+@keyframes frameSheen{0%,72%,100%{transform:translateX(-120%)}86%{transform:translateX(120%)}}
+/* 5. Подпись к новому арту отделена от волос и читается на любом фоне. */
+.art-label{z-index:3;backdrop-filter:blur(12px);border:1px solid rgba(181,149,83,.28);border-radius:999px}
+/* 6. Маленькая точка завершает подписи над заголовками. */
+.eyebrow-line{position:relative;flex:none}.eyebrow-line:after{content:"";position:absolute;right:-4px;top:-2px;width:5px;height:5px;border-radius:50%;background:#b59553}
+/* 7. Между крупными секциями проступает тонкий тёплый край. */
+.section:not(.hero):before{content:"";position:absolute;top:0;left:50%;width:min(1120px,calc(100% - 44px));height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(181,149,83,.2),transparent)}
+/* 8. Фотографии галереи проявляются по мере загрузки. */
+.work-item img{opacity:.3;transition:opacity .45s,transform .65s cubic-bezier(.2,.7,.2,1),filter .4s}.work-item img.is-loaded{opacity:1}
+/* 9. Номер работы помогает ориентироваться в серии. */
+.work-item:before{content:attr(data-number);position:absolute;z-index:2;top:12px;left:12px;padding:5px 8px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(31,24,27,.35);backdrop-filter:blur(8px);color:white;font:600 9px var(--sans);letter-spacing:1px}
+/* 10. Просмотр фотографии получает мягкий цветной свет по краям. */
+.lightbox:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(134,19,50,.2),transparent 66%);pointer-events:none}
+/* 11. Управление галереей оформлено как круглые полупрозрачные кнопки. */
+.lightbox button{z-index:2;width:48px;height:48px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.08);font-size:30px;line-height:1;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.lightbox button:hover{background:rgba(255,255,255,.2);transform:scale(1.05)}
+/* 12. Счётчик фотографии остаётся ровным даже при смене номера. */
+.lightbox-counter{position:absolute;z-index:2;top:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.76);font:600 11px var(--sans);letter-spacing:2px;font-variant-numeric:tabular-nums}
+/* 13. Подпись и фото разделены деликатной линией. */
+.lightbox figure{position:relative;z-index:1}.lightbox figcaption{max-width:60ch;margin:auto;color:#f6eee9}.lightbox figcaption:before{content:"";display:block;width:34px;height:1px;margin:0 auto 10px;background:#c6a96d}
+/* 14. Изображение подсказывает, что его можно листать касанием. */
+.lightbox img{touch-action:pan-y;box-shadow:0 20px 70px rgba(0,0,0,.28)}
+/* 15. Цифры услуг выглядят как деликатные редакционные индексы. */
+.service-number{display:inline-block;padding:5px 8px;border:1px solid rgba(181,149,83,.3);border-radius:999px;background:#fbf7f0}
+/* 16. На телефоне шаги идут по вертикальной тонкой линии. */
+@media(max-width:680px){.steps-grid{position:relative}.steps-grid:before{display:block;top:22px;bottom:22px;left:20px;right:auto;width:1px;height:auto;background:linear-gradient(transparent,#d4bd91 12%,#d4bd91 88%,transparent)}.step{padding-left:21px}.step-no{left:0}}
+/* 17. Плюс FAQ мягко поворачивается при раскрытии ответа. */
+.accordion summary span{transition:transform .25s}.accordion details[open] summary span{transform:rotate(45deg)}
+/* 18. Контактная строка слегка подсвечивается под курсором. */
+.contact-details p{transition:background .2s,border-color .2s,transform .2s}.contact-details p:hover{background:rgba(255,253,250,.72);border-color:rgba(181,149,83,.35);transform:translateX(2px)}
+/* 19. Некорректно заполненные поля видны до отправки формы. */
+.request-form input:user-invalid,.request-form textarea:user-invalid{border-color:#b45b69;background:#fffafa}
+/* 20. Знак бренда в подвале подсвечивается тёплым золотом. */
+.footer-logo{transition:filter .25s,transform .25s}.footer-logo:hover{filter:drop-shadow(0 4px 10px rgba(181,149,83,.28));transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.hero-copy,.hero-lead,.hero-actions,.hero-note,.art-frame:before{animation:none!important;opacity:1!important;transform:none!important}}
