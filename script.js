@@ -71,15 +71,37 @@ nav.addEventListener("click", event => {
 // Subtle petals are decorative only and are disabled automatically for reduced-motion preferences.
 const petalField = document.querySelector(".petal-field");
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 14; i++) {
     const petal = document.createElement("span");
     petal.className = "petal";
     petal.style.left = `${Math.random() * 100}%`;
     petal.style.animationDelay = `${Math.random() * 12}s`;
     petal.style.animationDuration = `${13 + Math.random() * 10}s`;
+    petal.style.transform = `scale(${0.65 + Math.random() * 0.65}) rotate(${Math.random() * 80}deg)`;
     petal.style.opacity = `${0.2 + Math.random() * 0.45}`;
     petalField.append(petal);
   }
+}
+
+// Reveal sections as they enter view; keep everything visible when motion is reduced.
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduceMotion && "IntersectionObserver" in window) {
+  const revealItems = document.querySelectorAll(
+    ".section-heading, .advantage-card, .master-photo, .master-copy, .work-item, .service-card, .step, .review-card, .faq-heading, .accordion, .contacts-copy, .request-form"
+  );
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+
+  revealItems.forEach((item, index) => {
+    item.classList.add("reveal");
+    item.style.setProperty("--reveal-delay", `${(index % 4) * 70}ms`);
+    revealObserver.observe(item);
+  });
 }
 
 /* Copy the prepared request and open the studio chat; no form data is sent to a server. */
