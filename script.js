@@ -1,0 +1,107 @@
+/* Editable portfolio list: replace these paths and captions with your photos in images/works/. */
+const works = [
+  { image: "images/works/work-01.svg", title: "Образ № 1" },
+  { image: "images/works/work-02.svg", title: "Образ № 2" },
+  { image: "images/works/work-03.svg", title: "Образ № 3" },
+  { image: "images/works/work-04.svg", title: "Образ № 4" },
+  { image: "images/works/work-05.svg", title: "Образ № 5" },
+  { image: "images/works/work-06.svg", title: "Образ № 6" },
+  { image: "images/works/work-07.svg", title: "Образ № 7" },
+  { image: "images/works/work-08.svg", title: "Образ № 8" },
+  { image: "images/works/work-09.svg", title: "Образ № 9" }
+];
+
+const grid = document.querySelector("#works-grid");
+const lightbox = document.querySelector("#lightbox");
+let activeWork = 0;
+
+function renderWorks() {
+  grid.innerHTML = works.map((work, index) => `
+    <button class="work-item" type="button" data-index="${index}" aria-label="Открыть: ${work.title}">
+      <img src="${work.image}" alt="${work.title}" loading="lazy">
+      <span>${work.title}</span>
+    </button>`).join("");
+}
+function showWork(index) {
+  activeWork = (index + works.length) % works.length;
+  const work = works[activeWork];
+  lightbox.querySelector("img").src = work.image;
+  lightbox.querySelector("img").alt = work.title;
+  lightbox.querySelector("figcaption").textContent = work.title;
+  lightbox.classList.add("open");
+  lightbox.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  lightbox.querySelector(".lightbox-close").focus();
+}
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  lightbox.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+renderWorks();
+grid.addEventListener("click", event => {
+  const button = event.target.closest(".work-item");
+  if (button) showWork(Number(button.dataset.index));
+});
+lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+lightbox.querySelector(".lightbox-prev").addEventListener("click", () => showWork(activeWork - 1));
+lightbox.querySelector(".lightbox-next").addEventListener("click", () => showWork(activeWork + 1));
+lightbox.addEventListener("click", event => { if (event.target === lightbox) closeLightbox(); });
+document.addEventListener("keydown", event => {
+  if (!lightbox.classList.contains("open")) return;
+  if (event.key === "Escape") closeLightbox();
+  if (event.key === "ArrowLeft") showWork(activeWork - 1);
+  if (event.key === "ArrowRight") showWork(activeWork + 1);
+});
+
+const menuToggle = document.querySelector(".menu-toggle");
+const nav = document.querySelector("#main-nav");
+menuToggle.addEventListener("click", () => {
+  const open = menuToggle.getAttribute("aria-expanded") !== "true";
+  menuToggle.setAttribute("aria-expanded", String(open));
+  nav.classList.toggle("open", open);
+});
+nav.addEventListener("click", event => {
+  if (event.target.closest("a")) {
+    menuToggle.setAttribute("aria-expanded", "false");
+    nav.classList.remove("open");
+  }
+});
+
+// Subtle petals are decorative only and are disabled automatically for reduced-motion preferences.
+const petalField = document.querySelector(".petal-field");
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  for (let i = 0; i < 12; i++) {
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDelay = `${Math.random() * 12}s`;
+    petal.style.animationDuration = `${13 + Math.random() * 10}s`;
+    petal.style.opacity = `${0.2 + Math.random() * 0.45}`;
+    petalField.append(petal);
+  }
+}
+
+/*
+ * Demo request form: no data is sent anywhere yet.
+ * TODO: submit the fields to a small serverless endpoint (Cloudflare Worker or Vercel Function).
+ * Keep any Telegram bot token only on that server; never place it in this frontend code.
+ */
+document.querySelector("#request-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+  const message = [
+    "Здравствуйте! Хочу обсудить заказ парика.",
+    `Имя: ${data.name}`,
+    `Контакт: ${data.contact}`,
+    `Персонаж / описание: ${data.description}`,
+    data.deadline ? `Желаемый срок: ${data.deadline}` : "",
+    data.reference ? `Референс: ${data.reference}` : ""
+  ].filter(Boolean).join("\n");
+  const status = document.querySelector("#form-status");
+  status.textContent = "Заявка подготовлена. Открой Telegram и отправь сообщение мастеру.";
+  const telegramUrl = `https://t.me/superpochka?text=${encodeURIComponent(message)}`;
+  window.open(telegramUrl, "_blank", "noopener,noreferrer");
+});
+
+document.querySelector("#year").textContent = new Date().getFullYear();
