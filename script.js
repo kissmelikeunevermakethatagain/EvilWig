@@ -82,16 +82,12 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   }
 }
 
-/*
- * Demo request form: no data is sent anywhere yet.
- * TODO: submit the fields to a small serverless endpoint (Cloudflare Worker or Vercel Function).
- * Keep any Telegram bot token only on that server; never place it in this frontend code.
- */
-document.querySelector("#request-form").addEventListener("submit", event => {
+/* Copy the prepared request and open the studio chat; no form data is sent to a server. */
+document.querySelector("#request-form").addEventListener("submit", async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
   const message = [
-    "Здравствуйте! Хочу обсудить заказ парика.",
+    "Привет! Хочу обсудить заказ парика.",
     `Имя: ${data.name}`,
     `Контакт: ${data.contact}`,
     `Персонаж / описание: ${data.description}`,
@@ -99,9 +95,55 @@ document.querySelector("#request-form").addEventListener("submit", event => {
     data.reference ? `Референс: ${data.reference}` : ""
   ].filter(Boolean).join("\n");
   const status = document.querySelector("#form-status");
-  status.textContent = "Заявка подготовлена. Открой Telegram и отправь сообщение мастеру.";
-  const telegramUrl = `https://t.me/superpochka?text=${encodeURIComponent(message)}`;
+  const telegramUrl = "https://t.me/superpochka";
+
+  // Open synchronously from the form gesture so browsers are less likely to block the tab.
   window.open(telegramUrl, "_blank", "noopener,noreferrer");
+
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(message);
+    copied = true;
+  } catch {
+    // Fallback for browsers that do not grant Clipboard API access.
+    const temporaryField = document.createElement("textarea");
+    temporaryField.value = message;
+    temporaryField.setAttribute("readonly", "");
+    temporaryField.style.position = "fixed";
+    temporaryField.style.opacity = "0";
+    document.body.append(temporaryField);
+    try {
+      temporaryField.select();
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    } finally {
+      temporaryField.remove();
+    }
+  }
+
+  status.replaceChildren();
+  const messageText = document.createElement("span");
+  messageText.textContent = copied
+    ? "Заявка скопирована. Вставь её в чат Telegram. "
+    : "Не удалось скопировать автоматически. Выдели текст заявки и скопируй его. ";
+  const openLink = document.createElement("a");
+  openLink.href = telegramUrl;
+  openLink.target = "_blank";
+  openLink.rel = "noopener noreferrer";
+  openLink.textContent = "Открыть Telegram";
+  status.append(messageText, openLink);
+
+  if (!copied) {
+    const fallbackField = document.createElement("textarea");
+    fallbackField.className = "request-copy-fallback";
+    fallbackField.setAttribute("aria-label", "Текст заявки для копирования");
+    fallbackField.readOnly = true;
+    fallbackField.value = message;
+    status.append(fallbackField);
+    fallbackField.focus();
+    fallbackField.select();
+  }
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();
