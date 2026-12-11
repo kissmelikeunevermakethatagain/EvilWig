@@ -84,15 +84,32 @@ document.addEventListener("click", event => {
 });
 
 const progressBar = document.querySelector(".scroll-progress span");
+const stickyHeader = document.querySelector(".site-header");
+const mobileContactCta = document.querySelector(".mobile-contact-cta");
+const backToTop = document.querySelector(".back-to-top");
+let contactsVisible = false;
 let scrollFrame = 0;
 window.addEventListener("scroll", () => {
   if (scrollFrame) return;
   scrollFrame = window.requestAnimationFrame(() => {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     progressBar.style.transform = `scaleX(${scrollable > 0 ? window.scrollY / scrollable : 0})`;
+    stickyHeader.classList.toggle("is-scrolled", window.scrollY > 8);
+    backToTop.hidden = window.scrollY < 650;
+    mobileContactCta.classList.toggle("is-visible", window.scrollY > 420 && !contactsVisible);
     scrollFrame = 0;
   });
 }, { passive: true });
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+if ("IntersectionObserver" in window) {
+  const contactCtaObserver = new IntersectionObserver(([entry]) => {
+    contactsVisible = entry.isIntersecting;
+    mobileContactCta.classList.toggle("is-visible", window.scrollY > 420 && !contactsVisible);
+  }, { threshold: 0.12 });
+  contactCtaObserver.observe(document.querySelector("#contacts"));
+}
 
 const sectionLinks = [...nav.querySelectorAll('a[href^="#"]')];
 if ("IntersectionObserver" in window) {
