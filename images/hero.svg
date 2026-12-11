@@ -1,52 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-labelledby="title desc">
-  <title id="title">Evil Wig — парик ручной работы</title>
-  <desc id="desc">Центрированный портрет в длинном тёмном парике с бордовыми прядями и золотой шпилькой.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-labelledby="title description">
+  <title id="title">Evil Wig — авторский парик</title>
+  <desc id="description">Предметная иллюстрация длинного тёмного парика с шелковистыми бордовыми прядями на золотой подставке.</desc>
   <defs>
-    <linearGradient id="paper" x2=".9" y2="1"><stop stop-color="#fffdf9"/><stop offset="1" stop-color="#eee6dc"/></linearGradient>
-    <linearGradient id="hair" x1=".12" y1=".08" x2=".88" y2=".95"><stop stop-color="#30252d"/><stop offset=".38" stop-color="#211c23"/><stop offset=".7" stop-color="#4a2635"/><stop offset="1" stop-color="#211b20"/></linearGradient>
-    <linearGradient id="hairLight" x2="1"><stop stop-color="#c79d61" stop-opacity="0"/><stop offset=".5" stop-color="#d7b87b" stop-opacity=".72"/><stop offset="1" stop-color="#c79d61" stop-opacity="0"/></linearGradient>
-    <linearGradient id="skin" x1=".2" y1=".1" x2=".8" y2="1"><stop stop-color="#f5e4d9"/><stop offset="1" stop-color="#dfc1b4"/></linearGradient>
-    <linearGradient id="dress" x2="1" y2="1"><stop stop-color="#56424d"/><stop offset="1" stop-color="#29232b"/></linearGradient>
-    <radialGradient id="halo"><stop stop-color="#d8c5d1" stop-opacity=".8"/><stop offset="1" stop-color="#d8c5d1" stop-opacity="0"/></radialGradient>
-    <clipPath id="arch"><path d="M54 760V322C54 145 155 48 320 48s266 97 266 274v438z"/></clipPath>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf9"/><stop offset=".55" stop-color="#f7f0e9"/><stop offset="1" stop-color="#ebe2d7"/></linearGradient>
+    <radialGradient id="light" cx="50%" cy="42%" r="55%"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".64" stop-color="#efe4e5" stop-opacity=".42"/><stop offset="1" stop-color="#efe4e5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hair" x1=".08" y1=".05" x2=".92" y2=".9"><stop stop-color="#51404e"/><stop offset=".2" stop-color="#28232c"/><stop offset=".5" stop-color="#18171d"/><stop offset=".78" stop-color="#34212c"/><stop offset="1" stop-color="#17171c"/></linearGradient>
+    <linearGradient id="lock" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#64152f"/><stop offset=".48" stop-color="#a33350"/><stop offset="1" stop-color="#4b152b"/></linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#ead8b3" stop-opacity="0"/><stop offset=".45" stop-color="#e5d2ae" stop-opacity=".72"/><stop offset="1" stop-color="#ead8b3" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#806234"/><stop offset=".28" stop-color="#d5b775"/><stop offset=".56" stop-color="#f1dfaa"/><stop offset=".8" stop-color="#a27e45"/><stop offset="1" stop-color="#72552e"/></linearGradient>
+    <linearGradient id="stand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9d7742"/><stop offset=".5" stop-color="#f0d99b"/><stop offset="1" stop-color="#8b6838"/></linearGradient>
+    <filter id="shadow" x="-.3" y="-.2" width="1.6" height="1.6"><feGaussianBlur stdDeviation="13"/></filter>
+    <clipPath id="arch"><path d="M44 760V327C44 145 151 44 320 44s276 101 276 283v433z"/></clipPath>
   </defs>
-  <rect width="640" height="760" fill="url(#paper)"/>
-  <circle cx="320" cy="345" r="323" fill="none" stroke="#b59553" stroke-opacity=".35"/>
-  <circle cx="320" cy="345" r="303" fill="none" stroke="#861332" stroke-opacity=".13" stroke-dasharray="2 9"/>
-  <circle cx="320" cy="335" r="285" fill="url(#halo)"/>
-  <g fill="none" stroke="#b59553" stroke-opacity=".55" stroke-width="1.4"><path d="M18 540h96m412-288h98M61 256h38m442 366h38"/><circle cx="96" cy="540" r="3" fill="#b59553"/><circle cx="544" cy="252" r="3" fill="#b59553"/></g>
+  <rect width="640" height="760" fill="url(#canvas)"/>
+  <circle cx="320" cy="350" r="318" fill="none" stroke="#b59553" stroke-opacity=".28"/>
+  <circle cx="320" cy="350" r="295" fill="none" stroke="#861332" stroke-opacity=".13" stroke-dasharray="1 8"/>
+  <g fill="none" stroke="#b59553" stroke-opacity=".5" stroke-width="1.4"><path d="M15 535h104m402-256h104M53 262h37m460 356h37"/><circle cx="119" cy="535" r="3" fill="#b59553"/><circle cx="521" cy="279" r="3" fill="#b59553"/></g>
   <g clip-path="url(#arch)">
-    <path fill="#f5eff0" d="M54 48h532v712H54z"/>
-    <circle cx="320" cy="321" r="232" fill="#eadde7" opacity=".48"/>
-    <circle cx="483" cy="170" r="58" fill="#fffdfa" opacity=".8"/>
-    <circle cx="159" cy="289" r="28" fill="#fffdfa" opacity=".5"/>
-    <!-- Плечи расположены по одной оси, вырез платья повторяет её. -->
-    <path d="M90 760c19-150 99-224 230-224s211 74 230 224z" fill="url(#dress)"/>
-    <path d="M256 542l64 75 64-75 75 218H181z" fill="#d7c1cb"/>
-    <path d="M320 616v144" stroke="#b59553" stroke-width="2" opacity=".7"/>
-    <!-- Ровная масса волос за лицом: левая и правая стороны зеркальны. -->
-    <path d="M320 101c-112 0-164 99-156 232l-32 211c-15 104 17 181 73 184 48 3 82-66 90-154l25-152 25 152c8 88 42 157 90 154 56-3 88-80 73-184l-32-211c8-133-44-232-156-232z" fill="url(#hair)"/>
-    <!-- Лицо центрировано по вертикальной оси x=320; чёлка не закрывает глаза. -->
-    <path d="M320 218c-72 0-119 58-116 151 3 101 41 177 116 180 75-3 113-79 116-180 3-93-44-151-116-151z" fill="url(#skin)"/>
-    <!-- Веки и брови выровнены зеркально относительно центра. -->
-    <path d="M258 350q25 20 50 0m44 0q25 20 50 0" fill="none" stroke="#5a454b" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M263 337q20-13 39 0m35 0q19-13 39 0" fill="none" stroke="#79565a" stroke-width="2.3" stroke-linecap="round" opacity=".75"/>
-    <path d="M320 370q-7 21-4 34" fill="none" stroke="#bd9585" stroke-width="2.8" stroke-linecap="round"/>
-    <path d="M301 422q19 12 38 0" fill="none" stroke="#a45f69" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M264 393q-12 5-21 1m154-1q12 5 21 1" fill="none" stroke="#d7988d" stroke-width="5" stroke-linecap="round" opacity=".3"/>
-    <!-- Плавная симметричная чёлка с мягким боковым пробором. -->
-    <path d="M164 342c-4-151 50-238 156-253 106 15 160 102 156 253-30-18-58-51-78-94-21 29-47 49-78 59-31-10-57-30-78-59-20 43-48 76-78 94z" fill="#29232a"/>
-    <path d="M180 298c31-67 77-121 140-157m140 157c-31-67-77-121-140-157" fill="none" stroke="#861332" stroke-width="7" stroke-linecap="round" opacity=".85"/>
-    <path d="M210 280c25-50 57-88 96-113m124 113c-25-50-57-88-96-113" fill="none" stroke="url(#hairLight)" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Длинные пряди повторяют силуэт и мягко обрамляют лицо. -->
-    <path d="M187 350c-11 128-6 257 27 365 10 36 26 59 47 73" fill="none" stroke="#8b1735" stroke-width="14" stroke-linecap="round" opacity=".78"/>
-    <path d="M453 350c11 128 6 257-27 365-10 36-26 59-47 73" fill="none" stroke="#8b1735" stroke-width="14" stroke-linecap="round" opacity=".78"/>
-    <path d="M205 354c-5 148 2 267 35 354m195-354c5 148-2 267-35 354" fill="none" stroke="url(#hairLight)" stroke-width="4" stroke-linecap="round" opacity=".78"/>
-    <!-- Маленькая шпилька у виска — единственный яркий аксессуар. -->
-    <g transform="translate(204 300) rotate(-16)" fill="#b59553"><path d="M0-22c6 12 10 16 22 22C10 6 6 10 0 22-6 10-10 6-22 0-10-6-6-10 0-22z"/><circle r="4.3" fill="#fff7e6"/></g>
-    <g fill="#fffdfa" opacity=".84"><circle cx="126" cy="420" r="3.5"/><circle cx="511" cy="438" r="4.5"/><circle cx="487" cy="585" r="3"/><circle cx="151" cy="608" r="3.5"/></g>
-    <path d="M54 48h532v712H54z" fill="none" stroke="#fffdfa" stroke-width="18"/>
+    <path fill="#f7f1ef" d="M44 44h552v716H44z"/>
+    <circle cx="320" cy="328" r="257" fill="url(#light)"/>
+    <circle cx="492" cy="177" r="47" fill="#fffdfa" opacity=".78"/>
+    <circle cx="141" cy="283" r="24" fill="#e9d9d4" opacity=".45"/>
+    <ellipse cx="320" cy="668" rx="190" ry="28" fill="#382a30" opacity=".12" filter="url(#shadow)"/>
+    <!-- Небольшая золотая стойка подчёркивает парик как предмет ручной работы. -->
+    <path d="M305 604h30l13 94h-56z" fill="url(#stand)"/>
+    <path d="M296 695h48l39 18c10 5 8 16-4 18H261c-12-2-14-13-4-18z" fill="url(#gold)"/>
+    <ellipse cx="320" cy="714" rx="67" ry="9" fill="none" stroke="#fff0c4" stroke-opacity=".7" stroke-width="2"/>
+    <!-- Силуэт парика цельный и выверен по центральной оси. -->
+    <path d="M320 104c-105 0-165 76-165 205 0 45-9 89-21 144-18 84-22 153 15 185 35 30 85 13 119-30 22-28 39-61 52-98 13 37 30 70 52 98 34 43 84 60 119 30 37-32 33-101 15-185-12-55-21-99-21-144 0-129-60-205-165-205z" fill="url(#hair)"/>
+    <!-- Длинные пряди создают объём через спокойные широкие блики. -->
+    <path d="M206 229c-42 111-38 267-8 360 11 34 28 59 47 78" fill="none" stroke="#100f15" stroke-width="31" stroke-linecap="round" opacity=".76"/>
+    <path d="M434 229c42 111 38 267 8 360-11 34-28 59-47 78" fill="none" stroke="#100f15" stroke-width="31" stroke-linecap="round" opacity=".76"/>
+    <path d="M205 235c-25 116-20 255 14 365 8 26 19 45 31 59" fill="none" stroke="url(#shine)" stroke-width="7" stroke-linecap="round" opacity=".58"/>
+    <path d="M435 235c25 116 20 255-14 365-8 26-19 45-31 59" fill="none" stroke="url(#shine)" stroke-width="7" stroke-linecap="round" opacity=".58"/>
+    <!-- Бордовые акцентные ленты идут вдоль прядей, не дробя общий силуэт. -->
+    <path d="M180 323c-20 118-18 226 9 323 8 27 19 46 34 61" fill="none" stroke="url(#lock)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M460 323c20 118 18 226-9 323-8 27-19 46-34 61" fill="none" stroke="url(#lock)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M181 330c-12 125-6 225 22 310m256-310c12 125 6 225-22 310" fill="none" stroke="#d16a7e" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+    <!-- Гладкая укладка верхней части: две широкие симметричные волны. -->
+    <path d="M162 315c4-130 53-201 158-211 88 9 140 58 155 150-40-2-76-24-110-70-16 51-53 87-111 105-22 7-52 16-92 26z" fill="#28232c"/>
+    <path d="M164 300c36-62 86-116 156-161m156 115c-38-35-74-73-111-114" fill="none" stroke="#861332" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+    <path d="M184 268c38-58 81-99 131-127m145 94c-38-35-70-69-99-103" fill="none" stroke="url(#shine)" stroke-width="4" stroke-linecap="round" opacity=".82"/>
+    <path d="M245 166c30-24 55-38 75-42" fill="none" stroke="#faf1df" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+    <!-- Тонкие отдельные штрихи читаются как блеск волокон, а не контур лица. -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M233 278c-18 94-18 179-7 251m181-251c18 94 18 179 7 251" stroke="#b59b9c" stroke-opacity=".2" stroke-width="2"/>
+      <path d="M257 214c-21 51-31 99-33 144m192-144c21 51 31 99 33 144" stroke="#c7a5a4" stroke-opacity=".22" stroke-width="2"/>
+      <path d="M290 147c-23 29-40 62-51 99m102-99c23 29 40 62 51 99" stroke="#dbc9b5" stroke-opacity=".22" stroke-width="2"/>
+    </g>
+    <!-- Небольшая шпилька и жемчужный центр — единственный яркий акцент. -->
+    <g transform="translate(447 272) rotate(18)"><path d="M0-26c7 14 12 19 26 26-14 7-19 12-26 26-7-14-12-19-26-26 14-7 19-12 26-26z" fill="url(#gold)"/><circle r="5" fill="#fff8e8"/></g>
+    <g fill="#fffdf8" opacity=".78"><circle cx="121" cy="423" r="3"/><circle cx="519" cy="457" r="4"/><circle cx="147" cy="606" r="3"/><circle cx="492" cy="592" r="3"/></g>
+    <path d="M44 44h552v716H44z" fill="none" stroke="#fffdfa" stroke-width="16"/>
   </g>
-  <path d="M80 723V324C80 164 171 74 320 74s240 90 240 250v399" fill="none" stroke="#fffdfa" stroke-width="2" opacity=".9"/>
-  <g fill="#b59553"><path d="M552 164l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><circle cx="95" cy="679" r="3"/><circle cx="545" cy="670" r="3"/></g>
+  <path d="M68 728V326C68 158 163 68 320 68s252 90 252 258v402" fill="none" stroke="#fffdfa" stroke-width="2" opacity=".85"/>
+  <g fill="url(#gold)"><path d="M526 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><circle cx="95" cy="674" r="3"/><circle cx="548" cy="653" r="3"/></g>
 </svg>
