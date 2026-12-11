@@ -68,6 +68,60 @@ nav.addEventListener("click", event => {
   }
 });
 
+// Keep the mobile menu and the small scroll indicator in sync with the page.
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+    menuToggle.setAttribute("aria-expanded", "false");
+    nav.classList.remove("open");
+    menuToggle.focus();
+  }
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest(".header-inner") && menuToggle.getAttribute("aria-expanded") === "true") {
+    menuToggle.setAttribute("aria-expanded", "false");
+    nav.classList.remove("open");
+  }
+});
+
+const progressBar = document.querySelector(".scroll-progress span");
+let scrollFrame = 0;
+window.addEventListener("scroll", () => {
+  if (scrollFrame) return;
+  scrollFrame = window.requestAnimationFrame(() => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.transform = `scaleX(${scrollable > 0 ? window.scrollY / scrollable : 0})`;
+    scrollFrame = 0;
+  });
+}, { passive: true });
+
+const sectionLinks = [...nav.querySelectorAll('a[href^="#"]')];
+if ("IntersectionObserver" in window) {
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      sectionLinks.forEach(link => {
+        const active = link.hash === `#${entry.target.id}`;
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    });
+  }, { rootMargin: "-28% 0px -62% 0px" });
+  sectionLinks.forEach(link => {
+    const section = document.querySelector(link.hash);
+    if (section) navObserver.observe(section);
+  });
+}
+
+// Keep FAQ answers visually calm by opening one item at a time.
+document.querySelectorAll(".accordion details").forEach(item => {
+  item.addEventListener("toggle", () => {
+    if (!item.open) return;
+    document.querySelectorAll(".accordion details").forEach(other => {
+      if (other !== item) other.open = false;
+    });
+  });
+});
+
 // Subtle petals are decorative only and are disabled automatically for reduced-motion preferences.
 const petalField = document.querySelector(".petal-field");
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
