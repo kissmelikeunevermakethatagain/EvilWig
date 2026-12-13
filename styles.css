@@ -414,3 +414,74 @@ h1,h2,h3{ text-wrap:balance }
   .master-photo{border-radius:42% 42% 14px 14px}
   .master-photo .photo-caption{bottom:14px;padding:8px 13px}
 }
+
+/* 20 штрихов, чтобы сайт ощущался более тёплой авторской мастерской. */
+/* 1. Мягкие фоновые свечения добавляют глубину, не мешая читать. */
+body{background-color:#fffefa;background-image:radial-gradient(ellipse at 8% 12%,rgba(181,149,83,.055),transparent 28%),radial-gradient(ellipse at 93% 37%,rgba(134,19,50,.035),transparent 25%)}
+/* 2. У секций появляется более заметное чередование тёплой бумаги и фарфора. */
+.advantages,.order-section,.faq-section{background-color:#fffdf8}
+.works-section{background:linear-gradient(180deg,#fffdfa,#f8f4ed 52%,#fffdfa)}
+/* 3. Заголовки получают изящную золотую линию вместо одинокого подчёркивания. */
+.section-heading h2:after,.master-copy h2:after,.faq-heading h2:after{width:64px;height:3px;margin-top:15px;background:linear-gradient(90deg,#861332 0 28%,#b59553 28% 100%);box-shadow:14px 5px 0 -1px rgba(181,149,83,.22)}
+/* 4. Подписи над заголовками выглядят как аккуратные авторские метки. */
+.eyebrow{width:fit-content;max-width:100%;padding:6px 11px;border:1px solid rgba(181,149,83,.22);border-radius:999px;background:rgba(255,254,250,.7);letter-spacing:.12em}
+.section-heading.centered .eyebrow{margin-inline:auto}
+/* 5. Главный текст первого экрана становится выразительнее за счёт ритма. */
+.hero h1{line-height:1.02;text-shadow:0 5px 24px rgba(72,40,42,.06)}
+.hero-lead{padding-left:16px;border-left:2px solid rgba(181,149,83,.55)}
+/* 6. Кнопки получают более мягкую форму и объёмную тень. */
+.button{border-radius:999px;box-shadow:0 7px 18px rgba(62,38,36,.08)}
+.button-primary{box-shadow:0 11px 25px rgba(112,23,49,.22)}
+/* 7. Иллюстрация в первом экране обрамлена двойной тонкой линией. */
+.art-frame{border:9px solid #fffefa;box-shadow:0 0 0 1px rgba(181,149,83,.55),0 24px 65px rgba(55,34,33,.16)}
+.art-frame:after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.55);border-radius:inherit;pointer-events:none}
+/* 8. Подпись на иллюстрации превращается в маленькую бумажную бирку. */
+.art-label{border:1px solid rgba(181,149,83,.26);border-radius:999px;padding:9px 14px;box-shadow:0 6px 18px rgba(36,24,23,.1);backdrop-filter:blur(8px)}
+/* 9. Карточки преимуществ выглядят как отдельные листы из каталога. */
+.advantage-card{border-radius:16px;background:linear-gradient(145deg,#fffefa,#f8f2e9);box-shadow:0 10px 28px rgba(49,34,31,.055)}
+.advantage-card:nth-child(even){background:linear-gradient(145deg,#fffefa,#f4eef0)}
+/* 10. Значки преимуществ получили фарфоровую подложку и тонкое золотое кольцо. */
+.advantage-card .icon{width:48px;height:48px;border:1px solid rgba(181,149,83,.42);background:linear-gradient(145deg,#fffefa,#f2e7d5);box-shadow:0 5px 14px rgba(77,49,38,.08)}
+/* 11. Заголовки карточек лучше отделяются от описаний. */
+.advantage-card h3,.service-card h3,.step h3{font-size:15px;line-height:1.45}
+.advantage-card p,.service-card p,.step p{font-size:12px}
+/* 12. Заглушка о мастере оформлена как тёплая заметка из мастерской. */
+.master-placeholder{display:block;width:fit-content;max-width:100%;padding:12px 17px;border-left:2px solid #b59553;background:rgba(255,254,250,.66);border-radius:0 12px 12px 0;box-shadow:0 8px 20px rgba(47,31,30,.045)}
+/* 13. Галерея получает собственную подложку, чтобы превью не терялись в белом поле. */
+.works-grid{padding:12px;border:1px solid rgba(181,149,83,.19);border-radius:22px;background:linear-gradient(135deg,#f1e9dd,#faf6ef 48%,#eee8e9);box-shadow:inset 0 1px rgba(255,255,255,.8)}
+/* 14. У каждой работы появляется тонкая фоторамка и более тёплый оттенок при наведении. */
+.work-item{border:5px solid rgba(255,254,250,.9);border-radius:14px;box-shadow:0 7px 20px rgba(45,31,29,.1)}
+.work-item:hover{box-shadow:0 18px 35px rgba(45,31,29,.17)}
+/* 15. Подписи галереи становятся читаемыми даже поверх светлых фотографий. */
+.work-item span{padding:48px 16px 16px;background:linear-gradient(transparent,rgba(32,20,25,.78));font-size:12px}
+/* 16. Карточки услуг отделяются от фона и раскрывают уголок при наведении. */
+.service-card{padding:30px 27px 24px;border-radius:18px;background:linear-gradient(155deg,#fffefa,#fbf5eb);box-shadow:0 12px 32px rgba(49,34,31,.075)}
+.service-card.featured{border:1px solid rgba(181,149,83,.62);background:radial-gradient(ellipse at 100% 0,rgba(181,149,83,.19),transparent 48%),linear-gradient(155deg,#fffefa,#f8edf0);box-shadow:0 15px 36px rgba(97,48,51,.12)}
+/* 17. Цена и сроки собраны в лёгкие плашки для быстрого сравнения. */
+.service-meta{margin-top:5px;padding:10px 12px;border:1px solid rgba(181,149,83,.13);border-radius:9px;background:rgba(255,254,250,.74)}
+.service-meta strong{font-size:17px}
+/* 18. Шаги заказа получают соединяющую линию и отдельные карточки. */
+.steps-grid{gap:14px}
+.step{padding:24px 17px 18px;border:1px solid rgba(181,149,83,.22);border-radius:15px;background:linear-gradient(145deg,#fffefa,#f8f1e8);box-shadow:0 9px 23px rgba(49,34,31,.055)}
+.step-no{top:12px;left:auto;right:13px;padding:0;background:transparent;color:rgba(134,19,50,.48);font-size:14px}
+/* 19. Отзывы оформлены как карточки из альбома, цитата получила акцент. */
+.review-card{position:relative;overflow:hidden;border:1px solid rgba(181,149,83,.2);border-radius:17px;background:linear-gradient(150deg,#fffefa,#f7f0e8);box-shadow:0 10px 27px rgba(49,34,31,.065)}
+.review-card:before{content:"";position:absolute;top:-36px;right:-30px;width:110px;height:110px;border:1px solid rgba(181,149,83,.23);border-radius:50%;box-shadow:0 0 0 10px rgba(181,149,83,.05),0 0 0 20px rgba(181,149,83,.035)}
+.review-card>*{position:relative}
+/* 20. FAQ и контакты получают более уютные панели и заметные состояния. */
+.accordion details{margin-bottom:9px;padding-inline:15px;border:1px solid rgba(181,149,83,.18);border-radius:11px;background:rgba(255,254,250,.74);transition:background .2s,border-color .2s}
+.accordion details:first-child{border-top:1px solid rgba(181,149,83,.18)}
+.accordion details[open]{border-color:rgba(134,19,50,.28);background:#fffefa;box-shadow:0 8px 20px rgba(49,34,31,.05)}
+.contact-details p{padding:10px 12px;border:1px solid rgba(181,149,83,.2);border-radius:10px;background:rgba(255,254,250,.67)}
+.contact-buttons .button{min-height:54px;padding-inline:25px}
+@media(max-width:680px){
+  .works-grid{padding:7px;border-radius:15px;gap:8px}
+  .work-item{border-width:3px;border-radius:10px}
+  .service-card{padding:24px 20px 20px}
+  .steps-grid{gap:10px}
+  .step{padding:21px 12px 15px}
+  .contact-details p{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .advantage-card,.service-card,.work-item,.review-card,.accordion details{transition:none!important}
+}
