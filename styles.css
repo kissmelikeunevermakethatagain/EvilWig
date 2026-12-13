@@ -319,3 +319,98 @@ h1,h2,h3{ text-wrap:balance }
   .works-grid>.work-item,.works-grid>.work-item:first-child{aspect-ratio:1.04}
   .master-photo{height:360px;width:90%;border-radius:120px 120px 14px 14px}
 }
+
+/* Стабильная композиция фото и безопасные отступы для декора на любых экранах. */
+.master-photo{
+  width:min(100%, 430px);
+  height:auto;
+  aspect-ratio:4 / 5;
+  justify-self:center;
+  border-radius:clamp(88px, 14vw, 150px) clamp(88px, 14vw, 150px) 16px 16px;
+}
+.master-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 50%;
+  transform:rotate(180deg);
+  filter:brightness(1.04) contrast(1.03) saturate(.88);
+}
+.master-copy{min-width:0;isolation:isolate}
+.master-copy>*:not(.jp-small){position:relative;z-index:1}
+.master-copy .jp-small{
+  position:static;
+  display:block;
+  width:fit-content;
+  margin:20px 0 0 auto;
+  color:#b59553;
+  font-size:32px;
+  line-height:1;
+  opacity:.65;
+}
+.hero-copy,.contacts-copy,.faq-heading,.section-heading,.service-card,.advantage-card,.step,.review-card{min-width:0}
+.contact-details p{min-width:0;align-items:flex-start;overflow-wrap:anywhere}
+.contact-details p span{flex:0 0 85px}
+.contact-details p a{min-width:0;overflow-wrap:anywhere}
+.section-heading:not(.centered){gap:24px}
+@media(max-width:900px){
+  .hero-art .jp-mark,.hero-art .art-stamp{display:none}
+  .section-heading:not(.centered){display:block}
+  .section-heading:not(.centered) .section-intro{margin-top:12px}
+}
+@media(max-width:680px){
+  .master-photo{width:88%;border-radius:112px 112px 14px 14px}
+  .master-copy .jp-small{margin-top:17px;font-size:28px}
+  .contact-details p{gap:12px}
+  .contact-details p span{flex-basis:76px}
+}
+
+/* Портрет: крупнее лицо, спокойнее цвет лестницы, выразительная рамка без смены файла. */
+.master-photo{
+  border:8px solid rgba(255,254,250,.96);
+  border-radius:48% 48% 18px 18px;
+  box-shadow:0 0 0 1px rgba(181,149,83,.42),0 18px 36px rgba(47,31,30,.14);
+  background:#eee5d9;
+}
+.master-photo img{
+  transform:rotate(180deg) scale(1.32);
+  filter:brightness(1.06) contrast(.98) saturate(.56) sepia(.11);
+}
+.master-photo:before{
+  background:linear-gradient(180deg,rgba(255,248,235,.08),rgba(62,34,36,.04) 55%,rgba(35,22,25,.28));
+}
+.master-photo:after{inset:8px;border:1px solid rgba(255,246,224,.66);border-radius:inherit}
+.master-photo .photo-caption{
+  left:50%;
+  bottom:19px;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  border-radius:999px;
+  padding:9px 16px;
+  color:#4a2630;
+}
+
+/* Метка услуги стоит рядом с номером и больше не перекрывает название. */
+.service-card .service-number,.service-card .popular-tag{
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  vertical-align:middle;
+}
+.service-card .popular-tag{
+  margin-left:10px;
+  padding:5px 9px;
+  border:1px solid rgba(181,149,83,.28);
+  border-radius:999px;
+  background:#fbf5e9;
+  color:#754b27;
+  font-size:9px;
+  line-height:1.2;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.service-card h3{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .master-photo{border-radius:42% 42% 14px 14px}
+  .master-photo .photo-caption{bottom:14px;padding:8px 13px}
+}
