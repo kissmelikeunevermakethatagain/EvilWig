@@ -303,3 +303,19 @@ h1,h2,h3{ text-wrap:balance }
 /* Фото мастера снято вверх ногами: разворачиваем и бережно вписываем в портретную рамку. */
 .master-photo img{width:100%;height:100%;object-fit:cover;object-position:center;transform:rotate(180deg);filter:brightness(1.04) contrast(1.03) saturate(.92)}
 @media(max-width:680px){.works-grid .work-item:first-child{aspect-ratio:.96;min-height:0}}
+
+/* Финальная унификация: ни одна работа не занимает две ячейки. */
+.works-grid{grid-auto-rows:1fr;align-items:stretch}
+.works-grid>.work-item,.works-grid>.work-item:first-child{grid-row:auto;min-height:0;aspect-ratio:1.12;align-self:stretch}
+.works-grid>.work-item:nth-child(3n+2){transform:none}
+/* Фото мастера оформлено как тёплый журнальный портрет с более близким кадром. */
+.master-section{background:radial-gradient(ellipse at 12% 50%,rgba(181,149,83,.13),transparent 36%),linear-gradient(125deg,#f5efea,#f2ece8 55%,#eee9e8)}
+.master-photo{height:420px;border:10px solid rgba(255,253,250,.92);border-radius:150px 150px 16px 16px;box-shadow:-12px 13px 0 rgba(181,149,83,.12),0 28px 70px rgba(55,34,33,.17)}
+.master-photo img{transform:rotate(180deg) scale(1.07);filter:brightness(1.05) contrast(1.04) saturate(.8) sepia(.05)}
+.master-photo:before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,rgba(31,21,26,.02) 44%,rgba(48,25,33,.24));pointer-events:none}
+.master-photo:after{z-index:2;inset:10px;border-radius:inherit}
+.master-photo .photo-caption{z-index:3;left:20px;bottom:20px;padding:9px 15px;border-color:rgba(255,255,255,.45);background:rgba(255,253,250,.9);box-shadow:0 5px 18px rgba(31,24,27,.12);letter-spacing:.3px}
+@media(max-width:680px){
+  .works-grid>.work-item,.works-grid>.work-item:first-child{aspect-ratio:1.04}
+  .master-photo{height:360px;width:90%;border-radius:120px 120px 14px 14px}
+}
