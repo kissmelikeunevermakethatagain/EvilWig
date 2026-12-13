@@ -180,6 +180,24 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 // Reveal sections as they enter view; keep everything visible when motion is reduced.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Tiny pointer parallax is desktop-only and the ambient light stays still for reduced-motion users.
+const heroArt = document.querySelector(".hero-art");
+if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches && heroArt) {
+  let pointerFrame = 0;
+  heroArt.addEventListener("pointermove", event => {
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      const bounds = heroArt.getBoundingClientRect();
+      heroArt.style.setProperty("--pointer-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+      heroArt.style.setProperty("--pointer-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
+      pointerFrame = 0;
+    });
+  });
+  heroArt.addEventListener("pointerleave", () => {
+    heroArt.style.setProperty("--pointer-x", "50%");
+    heroArt.style.setProperty("--pointer-y", "50%");
+  });
+}
 if (!reduceMotion && "IntersectionObserver" in window) {
   const revealItems = document.querySelectorAll(
     ".section-heading, .advantage-card, .master-photo, .master-copy, .work-item, .service-card, .step, .review-card, .faq-heading, .accordion, .contacts-copy, .request-form"
