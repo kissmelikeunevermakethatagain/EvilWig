@@ -92,15 +92,9 @@ grid.addEventListener("click", event => {
   const button = event.target.closest(".work-item");
   if (button) openWorks(button, visibleWorks, Number(button.dataset.index));
 });
-const tierSelect = document.querySelector('#request-form [name="tier"]');
 cards.forEach(card => {
   const button = card.querySelector(".examples");
   const examples = byTier(card.dataset.tier);
-  const {label, price} = examples[0];
-  tierSelect.add(new Option(label + " · " + price, card.dataset.tier));
-  card.querySelector(".service-link").addEventListener("click", () => {
-    tierSelect.value = card.dataset.tier;
-  });
   const cover = button.querySelector("img").getAttribute("src");
   const start = Math.max(0, examples.findIndex(work => work.preview === cover));
   button.querySelector("span").textContent = examples.length === 1 ? "Смотреть пример" : `Смотреть примеры (${examples.length})`;
@@ -237,72 +231,36 @@ document.querySelectorAll(".accordion details").forEach(item => {
   });
 });
 
-/* Copy the prepared request and open the studio chat; no form data is sent to a server. */
-document.querySelector("#request-form").addEventListener("submit", async event => {
+// Build the Telegram draft only on submit. The visitor sends it from the chat.
+const requestForm = document.querySelector("#request-form");
+const requiredFields = requestForm.querySelectorAll("[required]");
+requiredFields.forEach(field => {
+  field.addEventListener("input", () => field.setCustomValidity(""));
+});
+
+requestForm.addEventListener("submit", event => {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-  const message = [
-    "Привет! Хочу обсудить заказ парика.",
-    `Имя: ${data.name}`,
-    `Контакт: ${data.contact}`,
-    data.character ? `Фандом и персонаж: ${data.character}` : "",
-    data.style ? `Стилистика: ${data.style}` : "",
-    data.tier ? "Ориентир по прайсу: " + tierSelect.selectedOptions[0].textContent : "",
-    data.base ? `Основа: ${data.base}` : "",
-    data.description ? `Описание укладки: ${data.description}` : "",
-    data.deadline ? `Желаемый срок: ${data.deadline}` : "",
-    data.reference ? `Референсы: ${data.reference}` : ""
-  ].filter(Boolean).join("\n");
-  const status = document.querySelector("#form-status");
-  const telegramUrl = "https://t.me/superpochka";
-
-  // Open synchronously from the form gesture so browsers are less likely to block the tab.
-  window.open(telegramUrl, "_blank", "noopener,noreferrer");
-
-  let copied = false;
-  try {
-    await navigator.clipboard.writeText(message);
-    copied = true;
-  } catch {
-    // Fallback for browsers that do not grant Clipboard API access.
-    const temporaryField = document.createElement("textarea");
-    temporaryField.value = message;
-    temporaryField.setAttribute("readonly", "");
-    temporaryField.style.position = "fixed";
-    temporaryField.style.opacity = "0";
-    document.body.append(temporaryField);
-    try {
-      temporaryField.select();
-      copied = document.execCommand("copy");
-    } catch {
-      copied = false;
-    } finally {
-      temporaryField.remove();
+  for (const field of requiredFields) {
+    if (!field.value.trim()) {
+      field.setCustomValidity(field.name === "name" ? "Укажи своё имя." : "Укажи персонажа.");
+      field.reportValidity();
+      return;
     }
   }
 
-  status.replaceChildren();
-  const messageText = document.createElement("span");
-  messageText.textContent = copied
-    ? "Заявка скопирована. Вставь её в чат Telegram. "
-    : "Не удалось скопировать автоматически. Выдели текст заявки и скопируй его. ";
-  const openLink = document.createElement("a");
-  openLink.href = telegramUrl;
-  openLink.target = "_blank";
-  openLink.rel = "noopener noreferrer";
-  openLink.textContent = "Открыть Telegram";
-  status.append(messageText, openLink);
+  const data = new FormData(requestForm);
+  const contact = data.get("contact").trim();
+  const reference = data.get("reference").trim();
+  const message = [
+    "Привет! Хочу обсудить заказ парика.",
+    "Имя: " + data.get("name").trim(),
+    contact && "Telegram: " + contact,
+    "Персонаж и фандом: " + data.get("character").trim(),
+    reference && "Референсы: " + reference
+  ].filter(Boolean).join("\n");
 
-  if (!copied) {
-    const fallbackField = document.createElement("textarea");
-    fallbackField.className = "request-copy-fallback";
-    fallbackField.setAttribute("aria-label", "Текст заявки для копирования");
-    fallbackField.readOnly = true;
-    fallbackField.value = message;
-    status.append(fallbackField);
-    fallbackField.focus();
-    fallbackField.select();
-  }
+  window.location.assign(requestForm.action + "?text=" + encodeURIComponent(message));
 });
+requestForm.querySelector(".form-submit").disabled = false;
 
 document.querySelector("#year").textContent = new Date().getFullYear();
