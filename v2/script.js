@@ -25,119 +25,163 @@ const works = cards.flatMap(card => {
 }).sort((a,b) => a.id-b.id);
 
 const grid = document.querySelector("#works-grid");
-const lightbox = document.querySelector("#lightbox");
-const filters = document.querySelectorAll("[data-filter]");
-const prev = lightbox.querySelector(".lightbox-prev");
-const next = lightbox.querySelector(".lightbox-next");
+const lightbox = document.querySelector('#lightbox');
+const filters = document.querySelectorAll('[data-filter]');
+const layoutSwitch = document.querySelector('.layout-switch');
+const resultCount = document.querySelector('#result-count');
+const prev = lightbox.querySelector('.lightbox-prev');
+const next = lightbox.querySelector('.lightbox-next');
+const turn = lightbox.querySelector('.turn-photo');
+const zoom = lightbox.querySelector('.zoom');
+const lens = lightbox.querySelector('.lens');
+const fullImage = lens.querySelector('img');
+const portraitButton = document.querySelector('.portrait');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const canMove = () => !reduceMotion.matches && !document.documentElement.classList.contains('still');
+const titles = ['Фуксия и бирюза','Мятная волна','Пепельные кудри','Каштановые локоны','Пудровые волны','Высокий хвост','Медовый блонд','Малиновые волны','Рубиновые грани','Гладкий пучок','Золотая чёлка'];
 let visibleWorks = works;
 let album = works;
 let activeWork = 0;
-let workOpener = null;
-let touchStartX = 0;
+let workOpener;
+let lastTouch = null;
+let previousOverflow;
+const twoDigits = n => String(n).padStart(2, '0');
 
 function byTier(tier) {
-  return tier === "all" ? works : works.filter(work => work.tier === tier);
+  return tier === 'all' ? works : works.filter(work => work.tier === tier);
 }
 
 function renderWorks(tier) {
   visibleWorks = byTier(tier);
-  filters.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.filter === tier)));
-  grid.innerHTML = visibleWorks.map((work, index) => `
-    <button class="work-item" type="button" data-index="${index}" data-id="${work.id}"
-      aria-haspopup="dialog" aria-label="${work.title}. ${work.label}, ${work.price}. Открыть фото">
-      <img src="${work.preview}" alt="${work.title}" width="560" height="560" loading="lazy">
-      <span>${work.label}<b>${work.price}</b></span>
-    </button>`).join("");
+  filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === tier)));
+  grid.innerHTML = visibleWorks.map((work, index) =>
+    '<button class="work-item" type="button" data-index="'+index+'" data-id="'+work.id+'" aria-haspopup="dialog" aria-label="'+
+     work.title+'. '+work.label+', '+work.price+'. Открыть фото">'+
+    '<span class="print"><img src="'+work.preview+'" srcset="'+work.preview+' 560w, '+work.image+' 1280w" sizes="(max-width:600px) 72vw, (max-width:1150px) 53vw, 475px" alt="'+work.title+'" loading="lazy" width="560" height="560">'+
+    '<span class="view-mark"><svg class="glyph " aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span></span>'+
+    '<span class="work-summary"><strong>'+titles[work.id-1]+'</strong><span>'+work.label+'<b>'+work.price+'</b></span></span></button>'
+  ).join('');
+  resultCount.textContent = 'Показано работ — '+visibleWorks.length+' из '+works.length;
 }
+filters.forEach(button => {
+  const tier = button.dataset.filter;
+  button.insertAdjacentHTML('beforeend', '<small>'+byTier(tier).length+'</small>');
+  button.addEventListener('click', () => {
+    if(button.getAttribute('aria-pressed') === 'true') return;
+    renderWorks(tier);
+    if(canMove()) grid.animate([{transform:'translateY(7px)',opacity:.72},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'});
+  });
+});
+layoutSwitch.addEventListener('click', () => {
+  const allAngles = grid.classList.toggle('all-angles');
+  layoutSwitch.setAttribute('aria-pressed', String(allAngles));
+  if(canMove()) grid.querySelectorAll('.print img').forEach(img=>img.animate([{scale:1.05},{scale:1}],{duration:400,easing:'ease-out'}));
+});
+renderWorks('all');
+grid.addEventListener('click', event => {
+  const button = event.target.closest('.work-item');
+  if (button) openWorks(button, visibleWorks, Number(button.dataset.index));
+});
+cards.forEach(card => {
+  const button = card.querySelector('.examples');
+  const examples = byTier(card.dataset.tier);
+  const cover = button.querySelector('img').getAttribute('src');
+  const start = Math.max(0, examples.findIndex(work => work.preview === cover));
+  const img = button.querySelector('img');
+  img.srcset = cover + ' 560w, ' + examples[start].image + ' 1280w';
+  img.sizes = '(max-width:610px) 56vw, (max-width:960px) 54vw, 480px';
+  const frame = document.createElement('span');
+  frame.className = 'print';
+  frame.dataset.id = examples[start].id;
+  button.querySelector('span').textContent = examples.length === 1 ? 'Смотреть пример' : 'Смотреть примеры ('+examples.length+')';
+  button.prepend(frame);
+  frame.append(img);
+  button.addEventListener('click', () => openWorks(button, examples, start));
+});
 
-function showWork(index) {
+function setZoom(on) {
+  zoom.setAttribute('aria-pressed',String(on));
+  zoom.setAttribute('aria-label',on?'Уменьшить фото':'Увеличить фото');
+  lens.classList.toggle('zoomed',on);
+  lens.scrollLeft = (lens.scrollWidth - lens.clientWidth)/2;
+  lens.scrollTop = (lens.scrollHeight - lens.clientHeight)/2;
+}
+function showWork(index,direction=0) {
   activeWork = (index + album.length) % album.length;
   const work = album[activeWork];
-  const img = lightbox.querySelector("img");
-  img.src = work.image;
-  img.alt = work.title;
-  lightbox.querySelector("figcaption").textContent = work.label + " · " + work.price;
-  lightbox.querySelector(".lightbox-counter").textContent =
-    `${String(activeWork + 1).padStart(2, "0")} / ${String(album.length).padStart(2, "0")}`;
-  if (album.length > 1) {
-    const preload = new Image();
-    preload.src = album[(activeWork + 1) % album.length].image;
+  setZoom(false);
+  fullImage.classList.remove('original');
+  fullImage.src = work.image;
+  fullImage.alt = work.title;
+  lightbox.querySelector('figcaption').textContent = work.portrait ? 'Мастер Evil Wig' : titles[work.id-1]+' · '+work.price;
+  lightbox.querySelector('.lightbox-counter').textContent = work.portrait ? '' :
+    twoDigits(activeWork+1)+' / '+twoDigits(album.length);
+  lightbox.style.setProperty('--progress',(activeWork+1)/album.length);
+  if(canMove() && direction) {
+    lens.getAnimations().forEach(anim=>anim.cancel());
+    lens.animate([{opacity:.45,transform:'translateX('+(direction*18)+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+  }
+  if(album.length>1){
+    const preload=new Image();
+    preload.src=album[(activeWork+1)%album.length].image;
   }
 }
 function openWorks(button, selection, index) {
   workOpener = button;
   album = selection;
-  prev.hidden = next.hidden = album.length === 1;
+  previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  const portrait = !!album[0].portrait;
+  lightbox.classList.toggle('is-portrait',portrait);
+  turn.hidden = !portrait;
+  prev.hidden = next.hidden = selection.length===1;
   showWork(index);
-  lightbox.classList.add("open");
-  lightbox.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-  lightbox.querySelector(".lightbox-close").focus({preventScroll:true});
+  lightbox.showModal();
 }
-function closeLightbox() {
-  lightbox.classList.remove("open");
-  document.body.style.overflow = "";
+portraitButton.addEventListener('click',()=>openWorks(portraitButton,[{
+  portrait:true,image:'images/master.jpg',title:portraitButton.querySelector('img').alt
+}],0));
+lightbox.addEventListener('close',()=>{
+  document.body.style.overflow=previousOverflow;
   workOpener?.focus({preventScroll:true});
-  lightbox.setAttribute("aria-hidden", "true");
-  workOpener = null;
-}
-
-filters.forEach(button => {
-  const tier = button.dataset.filter;
-  button.insertAdjacentHTML("beforeend", `<small>${byTier(tier).length}</small>`);
-  button.addEventListener("click", () => renderWorks(tier));
+  workOpener=null;
 });
-renderWorks("all");
-grid.addEventListener("click", event => {
-  const button = event.target.closest(".work-item");
-  if (button) openWorks(button, visibleWorks, Number(button.dataset.index));
+lightbox.querySelector('.lightbox-close').addEventListener('click',()=>lightbox.close());
+lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
+prev.addEventListener('click',()=>showWork(activeWork-1,-1));
+next.addEventListener('click',()=>showWork(activeWork+1,1));
+turn.addEventListener('click',()=>{
+  setZoom(false);
+  fullImage.classList.toggle('original');
 });
-cards.forEach(card => {
-  const button = card.querySelector(".examples");
-  const examples = byTier(card.dataset.tier);
-  const cover = button.querySelector("img").getAttribute("src");
-  const start = Math.max(0, examples.findIndex(work => work.preview === cover));
-  button.querySelector("span").textContent = examples.length === 1 ? "Смотреть пример" : `Смотреть примеры (${examples.length})`;
-  button.addEventListener("click", () => openWorks(button, examples, start));
+zoom.addEventListener('click',()=>setZoom(!lens.classList.contains('zoomed')));
+lens.addEventListener('click',event=>{
+  if(lens.classList.contains('zoomed')){setZoom(false);return;}
+  const bounds = lens.getBoundingClientRect();
+  const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+  setZoom(true);
+  lens.scrollLeft = x*2 - lens.clientWidth/2;
+  lens.scrollTop = y*2 - lens.clientHeight/2;
 });
-
-lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
-prev.addEventListener("click", () => showWork(activeWork - 1));
-next.addEventListener("click", () => showWork(activeWork + 1));
-lightbox.addEventListener("click", event => { if (event.target === lightbox) closeLightbox(); });
-lightbox.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
-lightbox.addEventListener("touchend", event => {
-  const distance = event.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(distance) < 48) return;
-  showWork(activeWork + (distance < 0 ? 1 : -1));
-}, { passive: true });
-document.addEventListener("keydown", event => {
-  if (!lightbox.classList.contains("open")) return;
-  if (event.key === "Escape") closeLightbox();
-  if (event.key === "ArrowLeft") showWork(activeWork - 1);
-  if (event.key === "ArrowRight") showWork(activeWork + 1);
-  if (event.key === "Tab") {
-    const controls = [...lightbox.querySelectorAll("button:not([hidden])")];
-    const first = controls[0], last = controls[controls.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+lightbox.addEventListener('keydown',event=>{
+  if(album.length<2) return;
+  if(event.key==='ArrowLeft')showWork(activeWork-1,-1);
+  if(event.key==='ArrowRight')showWork(activeWork+1,1);
+});
+lightbox.addEventListener('touchstart',e=>{
+  lastTouch=e.touches.length===1 && !lens.classList.contains('zoomed') ? e.touches[0] : null;
+},{passive:true});
+lightbox.addEventListener('touchend',e=>{
+  if(!lastTouch||album.length<2)return;
+  const dx=e.changedTouches[0].clientX-lastTouch.clientX;
+  const dy=e.changedTouches[0].clientY-lastTouch.clientY;
+  lastTouch=null;
+  if(Math.abs(dx)>Math.max(48,Math.abs(dy)*1.3)){
+    const direction=dx<0?1:-1;
+    showWork(activeWork+direction,direction);
   }
-});
+},{passive:true});
 
-// Reflected light moves along the portfolio print under a mouse.
-const pointerEffects = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-grid.addEventListener("pointermove", event => {
-  if (!pointerEffects.matches) return;
-  const item = event.target.closest(".work-item");
-  if (!item) return;
-  const box = item.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width;
-  const y = (event.clientY - box.top) / box.height;
-  item.style.setProperty("--rx", (0.5 - y) * 6 + "deg");
-  item.style.setProperty("--ry", (x - 0.5) * 6 + "deg");
-  item.style.setProperty("--hot-x", x * 100 + "%");
-  item.style.setProperty("--hot-y", y * 100 + "%");
-});
 
 const menuToggle = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#main-nav");
@@ -264,3 +308,40 @@ requestForm.addEventListener("submit", event => {
 requestForm.querySelector(".form-submit").disabled = false;
 
 document.querySelector("#year").textContent = new Date().getFullYear();
+
+// Draw only when the relevant page detail first comes into view.
+const ornaments = document.querySelectorAll('.section:not(.hero), .advantage-grid, .steps-grid');
+if('IntersectionObserver' in window){
+  const once = new IntersectionObserver(items=>{
+    for(const item of items){
+      if(!item.isIntersecting) continue;
+      item.target.classList.add('in-view');
+      once.unobserve(item.target);
+    }
+  },{rootMargin:'0px 0px -12% 0px'});
+  ornaments.forEach(item=>once.observe(item));
+}else ornaments.forEach(item=>item.classList.add('in-view'));
+
+const stage=document.querySelector('.portrait-stage');
+function movePortrait(x,y){
+  stage.style.setProperty('--x',x);
+  stage.style.setProperty('--y',y);
+}
+stage.addEventListener('pointermove',e=>{
+  if(!canMove() || e.pointerType!=='mouse')return;
+  const box=stage.getBoundingClientRect();
+  movePortrait((e.clientX-box.left)/box.width*2-1,(e.clientY-box.top)/box.height*2-1);
+});
+stage.addEventListener('pointerleave',()=>movePortrait(0,0));
+const referenceField=requestForm.elements.reference;
+const count=requestForm.querySelector('.remaining');
+function paintForm(){
+  const filled=Array.from(requiredFields).filter(el=>el.value.trim()).length;
+  requestForm.style.setProperty('--complete',filled/requiredFields.length);
+  const left=referenceField.maxLength-referenceField.value.length;
+  count.hidden=left>100;
+  count.textContent='Осталось символов — '+left;
+}
+requestForm.addEventListener('input',paintForm);
+window.addEventListener('pageshow',paintForm);
+paintForm();

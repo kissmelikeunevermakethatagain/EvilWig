@@ -22,7 +22,7 @@
     width = hero.clientWidth;
     height = canvas.clientHeight;
     artHeight = art.offsetHeight;
-    const ratio = Math.min(devicePixelRatio,2);
+    const ratio = Math.min(devicePixelRatio,1.65);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -67,6 +67,7 @@
 
   function frame(now) {
     const dt=Math.min(.05,(now-last)/1000);
+    if (now-last < (width < 760 ? 30 : 14)) {raf=requestAnimationFrame(frame);return;}
     last=now;
     time+=dt*(1+gust);
     gust*=Math.exp(-dt*2.4);
@@ -98,6 +99,8 @@
   }
   motion.addEventListener('click',()=>{
     paused=!paused;
+    document.documentElement.classList.toggle("still",paused);
+    document.querySelectorAll(".master-photo img").forEach(img=>img.getAnimations().forEach(a=>paused?a.pause():a.play()));
     motion.classList.toggle('paused',paused);
     motion.title=paused?'Продолжить анимацию':'Остановить анимацию';
     motion.setAttribute('aria-label',motion.title);
@@ -108,7 +111,7 @@
     ty=(e.clientY+scrollY)/height*2-1;
   });
   hero.addEventListener('pointerleave',()=>{ tx=ty=0; });
-  hero.addEventListener('pointerdown',e=>{ if (!e.target.closest('a,button')) gust=2.6; });
+  hero.addEventListener('pointerdown',e=>{ if (!e.target.closest('a,button')) gust=3.2; });
   window.addEventListener('scroll',()=>{ motion.hidden=reduced.matches || !inView || window.scrollY>580; },{passive:true});
   new ResizeObserver(resize).observe(hero);
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(hero);
