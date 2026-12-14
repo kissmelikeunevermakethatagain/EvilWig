@@ -51,14 +51,21 @@ function byTier(tier) {
   return tier === 'all' ? works : works.filter(work => work.tier === tier);
 }
 
+// The main photograph in collages 3 and 4 occupies less than half their width.
+function previewSize(id) {
+  return id === 3 || id === 4
+    ? 'auto, (max-width:830px) 104vw, (max-width:1150px) 70vw, min(50vw, 800px)'
+    : 'auto, (max-width:830px) 76vw, (max-width:1150px) 52vw, min(36vw, 590px)';
+}
+
 function renderWorks(tier) {
   visibleWorks = byTier(tier);
   filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === tier)));
   grid.innerHTML = visibleWorks.map((work, index) =>
     '<button class="work-item" type="button" data-index="'+index+'" data-id="'+work.id+'" aria-haspopup="dialog" aria-label="'+
      work.title+'. '+work.label+', '+work.price+'. Открыть фото">'+
-    '<span class="print"><img src="'+work.preview+'" srcset="'+work.preview+' 560w, '+work.image+' 1280w" sizes="(max-width:600px) 72vw, (max-width:1150px) 53vw, 475px" alt="'+work.title+'" loading="lazy" width="560" height="560">'+
-    '<span class="view-mark"><svg class="glyph " aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span></span>'+
+    '<span class="print"><img src="'+work.preview+'" srcset="'+work.preview+' 560w, '+work.image+' 1280w" sizes="'+previewSize(work.id)+'" alt="'+work.title+'" loading="lazy" width="560" height="560">'+
+    '<span class="view-mark"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span></span>'+
     '<span class="work-summary"><strong>'+titles[work.id-1]+'</strong><span>'+work.label+'<b>'+work.price+'</b></span></span></button>'
   ).join('');
   resultCount.textContent = 'Показано работ — '+visibleWorks.length+' из '+works.length;
@@ -89,7 +96,7 @@ cards.forEach(card => {
   const start = Math.max(0, examples.findIndex(work => work.preview === cover));
   const img = button.querySelector('img');
   img.srcset = cover + ' 560w, ' + examples[start].image + ' 1280w';
-  img.sizes = '(max-width:610px) 56vw, (max-width:960px) 54vw, 480px';
+  img.sizes = 'auto, (max-width:960px) 56vw, min(45vw, 675px)';
   const frame = document.createElement('span');
   frame.className = 'print';
   frame.dataset.id = examples[start].id;
