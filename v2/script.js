@@ -1,4 +1,4 @@
-// The price cards are the source of truth for category, price and photo order.
+// The price cards are the source of truth for categories and prices.
 const descriptions = {
   1: "Малиновый парик с бирюзовыми прядями и многослойной чёлкой",
   2: "Светло-мятный парик с косой чёлкой и завитком у лица",
@@ -13,6 +13,7 @@ const descriptions = {
   11: "Длинный жёлтый парик с заострённой чёлкой"
 };
 const cards = [...document.querySelectorAll(".service-card")];
+const galleryOrder = [1, 5, 6, 7, 8, 9, 10, 11, 2, 3, 4];
 const works = cards.flatMap(card => {
   const tier = card.dataset.tier;
   const label = card.querySelector("h3").textContent;
@@ -22,7 +23,7 @@ const works = cards.flatMap(card => {
     return {id, tier, label, price, title: descriptions[id],
       preview: "images/works/"+file, image: "images/works/large/"+file};
   });
-}).sort((a,b) => a.id-b.id);
+}).sort((a,b) => galleryOrder.indexOf(a.id) - galleryOrder.indexOf(b.id));
 
 const grid = document.querySelector("#works-grid");
 const lightbox = document.querySelector('#lightbox');
@@ -75,6 +76,8 @@ function previewSize(id) {
     : 'auto, (max-width:830px) 76vw, (max-width:1150px) 52vw, min(36vw, 590px)';
 }
 
+const expandIcon = '<span class="view-mark"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span>';
+
 function renderWorks(tier) {
   visibleWorks = byTier(tier);
   filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === tier)));
@@ -82,9 +85,9 @@ function renderWorks(tier) {
     '<button class="work-item" type="button" data-index="'+index+'" data-id="'+work.id+'" aria-haspopup="dialog" aria-label="'+
      work.title+'. '+work.label+', '+work.price+'. Открыть фото">'+
     '<span class="print" data-shot="'+work.id+'"><img src="'+work.preview+'" srcset="'+work.preview+' 560w, '+work.image+' 1280w" sizes="'+previewSize(work.id)+'" alt="'+work.title+'" loading="lazy" width="560" height="560">'+
-    '<span class="view-mark"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span></span>'+
+    expandIcon+'</span>'+
     (index===0 ? detailPanels(work) : '')+
-    '<span class="work-summary"><i aria-hidden="true">№ '+twoDigits(work.id)+'</i><strong>'+titles[work.id-1]+'</strong><small>'+notes[work.id-1]+'</small><span>'+work.label+'<b>'+work.price+'</b></span><i class="inspect">Рассмотреть ближе ↗</i></span></button>'
+    '<span class="work-summary"><i aria-hidden="true">№ '+twoDigits(works.indexOf(work)+1)+'</i><strong>'+titles[work.id-1]+'</strong><small>'+notes[work.id-1]+'</small><span>'+work.label+'<b>'+work.price+'</b></span></span></button>'
   ).join('');
   resultCount.textContent = 'Показано работ — '+visibleWorks.length+' из '+works.length;
 }
@@ -118,9 +121,10 @@ cards.forEach(card => {
   const frame = document.createElement('span');
   frame.className = 'print';
   frame.dataset.shot = examples[start].id;
-  button.querySelector('span').textContent = examples.length === 1 ? 'Смотреть пример' : 'Смотреть примеры ('+examples.length+')';
+
   button.prepend(frame);
   frame.append(img);
+  frame.insertAdjacentHTML('beforeend', expandIcon);
   button.addEventListener('click', () => openWorks(button, examples, start));
 });
 
