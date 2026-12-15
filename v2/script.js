@@ -45,6 +45,22 @@ let activeWork = 0;
 let workOpener;
 let lastTouch = null;
 let previousOverflow;
+const notes = [
+  'Бирюзовая прядь выглядывает из-под малиновой чёлки. На затылке короткие пряди расходятся ярусами, а кончики слегка загибаются вверх.',
+  'Мягкий пробор и плавный изгиб у лица',
+  'Мелкие волны по длине и отдельные завитки на чёлке',
+  'Гладкий верх и низкий пучок из локонов',
+  'Прямая чёлка и мелкие волны по всей длине',
+  'Объём у основания хвоста подчёркивает силуэт. Две тонкие пряди обрамляют лицо, а короткие концы на затылке остаются свободными.',
+  'Косой пробор и широкая волна у лица',
+  'Пышная чёлка и длинные S-образные локоны',
+  'Полупрозрачные пряди в форме лепестков',
+  'Высокий пучок и короткие пряди у висков',
+  'Длинная чёлка разделена на лёгкие пряди. Боковые пряди плавно переходят в основную длину, а концы слегка подвёрнуты внутрь.'
+];
+function detailPanels(work) {
+  return '<span class="angles" aria-hidden="true"><img src="'+work.image+'" alt="" loading="lazy"></span>';
+}
 const twoDigits = n => String(n).padStart(2, '0');
 
 function byTier(tier) {
@@ -66,7 +82,8 @@ function renderWorks(tier) {
      work.title+'. '+work.label+', '+work.price+'. Открыть фото">'+
     '<span class="print"><img src="'+work.preview+'" srcset="'+work.preview+' 560w, '+work.image+' 1280w" sizes="'+previewSize(work.id)+'" alt="'+work.title+'" loading="lazy" width="560" height="560">'+
     '<span class="view-mark"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 3.5h-6v6m11-6h6v6m-17 5v6h6m11-6v6h-6"/></svg></span></span>'+
-    '<span class="work-summary"><strong>'+titles[work.id-1]+'</strong><span>'+work.label+'<b>'+work.price+'</b></span></span></button>'
+    (index===0 ? detailPanels(work) : '')+
+    '<span class="work-summary"><i aria-hidden="true">№ '+twoDigits(work.id)+'</i><strong>'+titles[work.id-1]+'</strong><small>'+notes[work.id-1]+'</small><span>'+work.label+'<b>'+work.price+'</b></span><i class="inspect">Рассмотреть ближе ↗</i></span></button>'
   ).join('');
   resultCount.textContent = 'Показано работ — '+visibleWorks.length+' из '+works.length;
 }
@@ -120,7 +137,7 @@ function showWork(index,direction=0) {
   fullImage.classList.remove('original');
   fullImage.src = work.image;
   fullImage.alt = work.title;
-  lightbox.querySelector('figcaption').textContent = work.portrait ? 'Мастер Evil Wig' : titles[work.id-1]+' · '+work.price;
+  lightbox.querySelector('figcaption').textContent = work.portrait ? 'Эва · Evil Wig' : titles[work.id-1]+' · '+work.price;
   lightbox.querySelector('.lightbox-counter').textContent = work.portrait ? '' :
     twoDigits(activeWork+1)+' / '+twoDigits(album.length);
   lightbox.style.setProperty('--progress',(activeWork+1)/album.length);
