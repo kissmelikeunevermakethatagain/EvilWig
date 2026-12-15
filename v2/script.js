@@ -263,7 +263,7 @@ window.addEventListener("scroll", () => {
   });
 }, { passive: true });
 backToTop.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  window.scrollTo({ top: 0, behavior: canMove() ? "smooth" : "instant" });
 });
 if ("IntersectionObserver" in window) {
   const contactCtaObserver = new IntersectionObserver(([entry]) => {
@@ -376,36 +376,53 @@ window.addEventListener('pageshow',paintForm);
 paintForm();
 
 
-// Reuse one engraving at different scales. No external images or fonts.
-(() => {
-  const turns = (n,part) => Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+part+'</g>').join('');
-  const flower = turns(5,'<path d="M0 1C-11-3-15-19-4-22L0-18 4-22C14-18 12-5 0 1Z" fill="url(#petalWash)" stroke="#b6555e" stroke-width=".48"/><path d="M0-2Q-4-9-3-15M1-4Q5-9 5-15" stroke="#ab3f4b" stroke-width=".38" fill="none"/>')+
-    turns(11,'<path d="M0 0Q-2-4 0-9" stroke="#953338" stroke-width=".6"/><circle cy="-9" r="1.1" fill="#cf9239"/>')+'<circle r="3" fill="#a43740"/>';
-  const clusters=[[24,114,1.3],[72,83,.92],[103,96,1.14],[140,55,.8],[156,80,.72],[178,129,1.1],[207,112,.7],[254,126,.86],[277,152,.61],[301,109,.72],[339,98,.82],[359,77,.53],[407,161,.66],[443,142,.48],[460,194,.56],[320,193,.8],[343,218,.56],[376,243,.49],[205,199,1],[224,231,.59],[128,178,.77],[88,199,.58],[107,235,.96],[52,229,1.13],[47,276,.87],[26,307,.64],[156,314,.57],[133,290,.8],[260,67,.47],[220,46,.78]];
-  const blossoms=clusters.map(([x,y,k],i)=>'<use href="#sakura-blossom" transform="translate('+x+' '+y+') rotate('+(i*49)+') scale('+k+' '+(k*(i%3?.95:.64))+')"/>').join('');
-  const buds=clusters.map(([x,y,k],i)=>'<g transform="translate('+x+' '+y+') rotate('+(i*137)+') scale('+k+')"><path d="M0 0Q8-29 31-31Q19-16 0 0" fill="#78533e"/><path d="M0 0Q-17-24-11-34" stroke="#6b3b32" fill="none"/><ellipse cx="-11" cy="-35" rx="4" ry="7" fill="#bd5360"/></g>').join('');
-  const sprays=clusters.map(([x,y,k],i)=>'<use href="#sakura-blossom" transform="translate('+(x+Math.cos(i*13)*24*k)+' '+(y+Math.sin(i*13)*28*k)+') rotate('+(i*29)+') scale('+k*.65+')"/>').join('');
-  const art = '<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>'+
-   '<linearGradient id="petalWash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff5e0"/><stop offset=".54" stop-color="#efacaa"/><stop offset="1" stop-color="#a2213d"/></linearGradient>'+
-   '<g id="sakura-blossom">'+flower+'</g><g id="sakura-branch">'+
-   '<path fill="#342124" d="M-20 8Q53 91 93 86L158 126 222 119 269 140 326 130 359 151 450 140 365 157 320 140 273 151 225 132 158 145 92 111 47 103-20 86Z"/>'+
-   '<path d="M-10 38Q69 104 90 97L158 135 221 127M84 91L115 74 165 82 198 47 236 52M212 121L247 82 260 65M302 142Q331 102 361 76M321 141L318 190 342 208 378 244M183 137L179 169 209 194 228 233M99 100L116 165 87 209 106 244 140 289 160 320M33 87L53 154 42 195 53 239 22 317M359 156L407 163 461 197" fill="none" stroke="#4a2a27" stroke-width="4" stroke-linecap="round"/>'+
-   '<path d="M-12 69L59 95 92 96 152 134M-14 40L30 78 90 92M113 101L152 126M240 132L269 141 306 132" fill="none" stroke="#c28e5a" stroke-width="1.5"/>'+buds+sprays+blossoms+'</g></defs></svg>';
-  document.body.insertAdjacentHTML('beforeend',art);
-  const branch='<svg class="bough" viewBox="0 0 510 360"><use href="#sakura-branch"/></svg>';
-  const scenery = document.querySelectorAll('#advantages,#works,#services,#order,#reviews,#faq');
-  const pause = document.createElement('button');
-  pause.type='button';
-  pause.className='petal-control';
-  pause.hidden=true;
-  const control=document.querySelector('.motion-control');
-  function label(){
-    pause.textContent=document.documentElement.classList.contains('still')?'Включить анимацию':'Пауза анимации';
+// Let the browser handle ordinary anchor and wheel scrolling. Crossfade between
+// distant chapters instead of racing through the entire gallery on a long jump.
+if (document.startViewTransition) {
+  let turn;
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || link.target || link.classList.contains('skip') || event.defaultPrevented ||
+        event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !canMove()) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    const distance = target.getBoundingClientRect().top - stickyHeader.offsetHeight;
+    if (Math.abs(distance) < innerHeight * 1.3) return;
+    event.preventDefault();
+    turn?.skipTransition();
+    const root = document.documentElement;
+    root.classList.add('changing-section');
+    root.style.setProperty('--arrival', distance > 0 ? '32px' : '-32px');
+    const transition = document.startViewTransition(() => {
+      if (location.hash !== link.hash) location.hash = link.hash;
+      target.scrollIntoView({behavior:'instant', block:'start'});
+    });
+    turn = transition;
+    transition.finished.finally(() => {
+      if (turn !== transition) return;
+      turn = null;
+      root.classList.remove('changing-section');
+      root.style.removeProperty('--arrival');
+    });
+  });
+}
+
+// Animate small groups, never an entire gallery or the container of a sticky element.
+const chapterObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting, boundingClientRect} of entries) {
+    if (!isIntersecting || !canMove() || document.documentElement.classList.contains('changing-section')) continue;
+    const offset = boundingClientRect.top > innerHeight / 2 ? 22 : -16;
+    target.animate([{opacity:.55, translate:'0 '+offset+'px'}, {opacity:1, translate:'0 0'}],
+      {duration:680, easing:'cubic-bezier(.2,.75,.22,1)'});
   }
-  pause.onclick=()=>control.click();
-  control.addEventListener('click',()=>queueMicrotask(label));
-  label();
-  document.querySelector('#advantages .container').append(pause);
+});
+document.querySelectorAll('.section-heading, .master-copy, .terms-title, .reviews-solo>div, .faq-heading, .contacts-copy')
+  .forEach(el => chapterObserver.observe(el));
+
+// One transparent botanical print shared by all six chapters.
+(() => {
+  const branch = '<div class="bough"><img src="images/sakura.webp" width="816" height="544" alt="" decoding="async"></div>';
+  const scenery = document.querySelectorAll('#advantages,#works,#services,#order,#reviews,#faq');
   const observer = new IntersectionObserver(items=>items.forEach(item=>item.target.classList.toggle('blooming',item.isIntersecting)));
   scenery.forEach((section,j)=>{
     const layer=document.createElement('div');
@@ -425,7 +442,4 @@ paintForm();
     section.prepend(layer);
     observer.observe(section);
   });
-  const visibility = new IntersectionObserver(([entry])=>{pause.hidden=!entry.isIntersecting||reduceMotion.matches});
-  visibility.observe(document.querySelector('#advantages'));
-  reduceMotion.addEventListener('change',()=>{pause.hidden=reduceMotion.matches});
 })();

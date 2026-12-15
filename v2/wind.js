@@ -87,7 +87,7 @@
   }
   function sync() {
     cancelAnimationFrame(raf);
-    motion.hidden = reduced.matches || !inView || window.scrollY>580;
+    updateControls();
     document.documentElement.classList.toggle('paused', paused || !inView);
     if (reduced.matches) {
       ctx.clearRect(0,0,width,height);
@@ -102,8 +102,7 @@
     document.documentElement.classList.toggle("still",paused);
     document.querySelectorAll(".master-photo img").forEach(img=>img.getAnimations().forEach(a=>paused?a.pause():a.play()));
     motion.classList.toggle('paused',paused);
-    motion.title=paused?'Продолжить анимацию':'Остановить анимацию';
-    motion.setAttribute('aria-label',motion.title);
+    motion.setAttribute('aria-label',paused?'Продолжить анимацию':'Остановить анимацию');
     sync();
   });
   hero.addEventListener('pointermove',e=>{
@@ -112,7 +111,11 @@
   });
   hero.addEventListener('pointerleave',()=>{ tx=ty=0; });
   hero.addEventListener('pointerdown',e=>{ if (!e.target.closest('a,button')) gust=3.2; });
-  window.addEventListener('scroll',()=>{ motion.hidden=reduced.matches || !inView || window.scrollY>580; },{passive:true});
+  function updateControls() {
+    motion.hidden = reduced.matches;
+    motion.classList.toggle('alongside-top', window.scrollY >= 650);
+  }
+  window.addEventListener('scroll',updateControls,{passive:true});
   new ResizeObserver(resize).observe(hero);
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(hero);
   document.addEventListener('visibilitychange',sync);

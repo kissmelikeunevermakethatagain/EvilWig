@@ -22,13 +22,22 @@
   <meta name="site-kind" content="other">
   <link rel="preload" href="images/hair.webp" as="image" media="(min-width: 761px)">
   <link rel="stylesheet" href="vendor/motion.css">
-  <link rel="stylesheet" href="styles.css?v=gallery2">
+  <link rel="stylesheet" href="styles.css?v=hanami1">
   <script>
     document.documentElement.classList.add('m-enter');
     setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);
   </script>
 </head>
 <body id="top">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <defs>
+      <!-- Turn the near-white matte into transparency, subtracting its colour from soft edges. -->
+      <filter id="cut-paper" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feColorMatrix in="SourceGraphic" result="paper" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 6 3 0 -10.70"/>
+        <feComposite in="SourceGraphic" in2="paper" operator="arithmetic" k2="1" k3="-1"/>
+      </filter>
+    </defs>
+  </svg>
   <a class="skip" href="#main">К содержанию</a>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <header class="site-header">
@@ -217,14 +226,14 @@
   <footer class="site-footer"><div class="wrap container footer-inner"><a class="logo logo-image footer-logo" href="#top" aria-label="Evil Wig — наверх"><img loading="lazy" class="brand-logo-image" src="images/logo.jpg" srcset="images/logo-248.webp 248w, images/logo.jpg 1280w" sizes="110px" width="1280" height="1280" alt="Логотип Evil Wig"></a><p>Парики ручной работы для твоих историй</p><div class="footer-links"><a href="https://t.me/superpochka" target="_blank" rel="noopener">Чат в Telegram ↗</a><a href="https://t.me/pochkawigs" target="_blank" rel="noopener">Telegram-канал ↗</a><a href="https://www.tiktok.com/@pochka_wigs?_r=1&amp;_t=ZS-9CELaeos98G" target="_blank" rel="noopener">TikTok ↗</a></div><small class="copyright">© <span id="year"></span> Evil Wig</small></div></footer>
 
   <div class="mobile-dock">
-  <a class="mobile-contact-cta" href="https://t.me/superpochka" target="_blank" rel="noopener" aria-label="Написать в Telegram"><span class="mobile-contact-cta__icon" aria-hidden="true">↗</span> Написать в Telegram</a>
+  <a class="mobile-contact-cta" href="https://t.me/superpochka" target="_blank" rel="noopener" aria-label="Написать в Telegram"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21 3 2.5 10.3q-1.9.8 0 1.5l4.9 1.6 11.3-7.1c.5-.3.8 0 .4.4l-9.3 8.4-.4 5.1c.5 0 .8-.2 1.2-.6l2.6-2.5 5.2 3.8q1.4.9 1.8-1L23 4.4Q23.3 2.1 21 3Z"/></svg> Написать в Telegram</a>
   <button class="back-to-top" type="button" aria-label="Наверх" hidden><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h18M14 5l7 7-7 7"/></svg></button>
   </div>
 
   <dialog id="lightbox" class="lightbox" aria-label="Просмотр фотографии"><span class="lightbox-counter" aria-live="polite"></span><button type="button" class="lightbox-close" aria-label="Закрыть" autofocus><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M5 19 19 5"/></svg></button><button type="button" class="lightbox-prev" aria-label="Предыдущая работа"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h18M14 5l7 7-7 7"/></svg></button><figure><div class="lens"><img alt="" draggable="false"></div><figcaption aria-live="polite"></figcaption></figure><button type="button" class="lightbox-next" aria-label="Следующая работа"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h18M14 5l7 7-7 7"/></svg></button><button type="button" class="turn-photo" aria-label="Повернуть фотографию на 180 градусов"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M4 10a8 8 0 1 1 1.4 7M4 4v6h6"/></svg></button><button type="button" class="zoom" aria-label="Увеличить фото" aria-pressed="false"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M17 17l5 5M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0M7 10.5h7M10.5 7v7"/></svg></button><div class="lightbox-progress" aria-hidden="true"></div></dialog>
-  <button class="motion-control" type="button" aria-label="Остановить анимацию" title="Остановить анимацию" hidden><span></span></button>
-  <script src="script.js?v=gallery2"></script>
+  <button class="motion-control" type="button" aria-label="Остановить анимацию" hidden><span></span></button>
+  <script src="script.js?v=hanami1"></script>
   <script src="vendor/motion.js?v=atelier2"></script>
-  <script src="wind.js?v=atelier2"></script>
+  <script src="wind.js?v=hanami1"></script>
 </body>
 </html>
