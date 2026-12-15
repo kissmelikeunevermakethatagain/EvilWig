@@ -307,18 +307,31 @@ document.querySelectorAll(".accordion details").forEach(item => {
 // Build the Telegram draft only on submit. The visitor sends it from the chat.
 const requestForm = document.querySelector("#request-form");
 const requiredFields = requestForm.querySelectorAll("[required]");
+// Keep errors beside the fields. Native validation bubbles can hide the labels.
+requestForm.noValidate = true;
+function validateField(field) {
+  const hint = document.getElementById(field.name + '-error');
+  const empty = !field.value.trim();
+  field.setCustomValidity(empty ? hint.textContent : '');
+  field.setAttribute('aria-invalid', String(empty));
+  hint.hidden = !empty;
+  if (empty) field.setAttribute('aria-describedby', hint.id);
+  else field.removeAttribute('aria-describedby');
+  return !empty;
+}
 requiredFields.forEach(field => {
-  field.addEventListener("input", () => field.setCustomValidity(""));
+  field.addEventListener('input', () => {
+    if (field.hasAttribute('aria-invalid')) validateField(field);
+  });
 });
 
-requestForm.addEventListener("submit", event => {
+requestForm.addEventListener('submit', event => {
   event.preventDefault();
-  for (const field of requiredFields) {
-    if (!field.value.trim()) {
-      field.setCustomValidity(field.name === "name" ? "Укажи своё имя." : "Укажи персонажа.");
-      field.reportValidity();
-      return;
-    }
+  const invalid = Array.from(requiredFields).filter(field => !validateField(field));
+  if (invalid.length) {
+    invalid[0].focus({preventScroll:true});
+    invalid[0].closest('.field-group').scrollIntoView({block:'nearest',behavior:canMove() ? 'smooth' : 'instant'});
+    return;
   }
 
   const data = new FormData(requestForm);
@@ -386,6 +399,8 @@ if (document.startViewTransition) {
         event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !canMove()) return;
     const target = document.getElementById(link.hash.slice(1));
     if (!target) return;
+    // Keep the landscape continuous when navigating inside the final scene.
+    if (target.closest('.closing') && document.querySelector('.closing').getBoundingClientRect().top < stickyHeader.offsetHeight + 40) return;
     const distance = target.getBoundingClientRect().top - stickyHeader.offsetHeight;
     if (Math.abs(distance) < innerHeight * 1.3) return;
     event.preventDefault();
@@ -416,25 +431,28 @@ const chapterObserver = new IntersectionObserver(entries => {
       {duration:680, easing:'cubic-bezier(.2,.75,.22,1)'});
   }
 });
-document.querySelectorAll('.section-heading, .master-copy, .terms-title, .reviews-solo>div, .faq-heading, .contacts-copy')
+document.querySelectorAll('.section-heading, .master-copy, .terms-title')
   .forEach(el => chapterObserver.observe(el));
 
-// One transparent botanical print shared by all six chapters.
+// The final three chapters share one layer of petals.
 (() => {
   const branch = '<div class="bough"><img src="images/sakura.webp" width="816" height="544" alt="" decoding="async"></div>';
-  const scenery = document.querySelectorAll('#advantages,#works,#services,#order,#reviews,#faq');
+  const scenery = document.querySelectorAll('#advantages,#works,#services,#order,#reviews,.closing');
   const observer = new IntersectionObserver(items=>items.forEach(item=>item.target.classList.toggle('blooming',item.isIntersecting)));
   scenery.forEach((section,j)=>{
     const layer=document.createElement('div');
     layer.className='garden';
     layer.setAttribute('aria-hidden','true');
-    layer.innerHTML=branch+'<div class="haze"></div><div class="drift"></div>';
-    const drift=layer.lastElementChild;
+    const ending = section.classList.contains('closing');
+    const decor = ending ? '' : branch + (section.id === 'reviews' ? '' : '<div class="haze"></div>');
+    layer.innerHTML = decor + (section.id === 'reviews' ? '' : '<div class="drift"></div>');
+    const drift=layer.querySelector('.drift');
     if(section.id==='order'){
       const crane='<svg viewBox="0 0 112 72"><path fill="#9b2643" d="M5 10 57 35 66 66Z"/><path fill="#f3d9b7" d="M42 46 79 4 60 59Z"/><path fill="#fff9ee" d="M3 42 57 35 66 66Z"/><path fill="currentColor" d="M42 46 94 18 109 26 94 25 66 66Z"/><path fill="#b53f45" d="M42 46 76 35 66 66Z"/></svg>';
       layer.insertAdjacentHTML('beforeend','<div class="flight">'+crane+crane+'</div>');
     }
-    for(let i=0;i<16;i++){
+    const amount = !drift ? 0 : ending ? 25 : 16;
+    for(let i=0;i<amount;i++){
       const p=document.createElement('i');
       p.style.cssText='left:'+((i*37+j*18)%99)+'%;--size:'+(7+i%5*2)+'px;--life:'+(11+i%6*2)+'s;--start:-'+(i*2.7+j)+'s;--swing:'+(i%2?1:-1);
       drift.append(p);
